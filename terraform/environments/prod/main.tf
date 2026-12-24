@@ -8,7 +8,7 @@ resource "terraform_data" "configuration_guard" {
       error_message = "A compute target requires acr_name and teamcity_acr_pusher_object_id; App Service and AKS also require enable_data_services=true."
     }
     precondition {
-      condition = !var.enable_data_services || (var.postgres_server_name != null && var.postgres_server_name != "" && var.postgres_admin_password != null && var.key_vault_name != null && var.key_vault_name != "")
+      condition = !var.enable_data_services || (var.postgres_server_name != null && var.postgres_server_name != "" && var.postgres_admin_password != null && var.postgres_admin_password != "" && var.key_vault_name != null && var.key_vault_name != "")
       error_message = "Data services require postgres_server_name, postgres_admin_password and key_vault_name."
     }
     precondition {

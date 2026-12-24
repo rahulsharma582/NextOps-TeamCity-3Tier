@@ -11,6 +11,15 @@ variable "sku_name" {
   type    = string
   default = "B1"
 }
+variable "create_service_plan" {
+  type    = bool
+  default = true
+}
+variable "existing_service_plan_id" {
+  type     = string
+  default  = null
+  nullable = true
+}
 variable "docker_image" {
   type = string
 }
@@ -48,6 +57,7 @@ variable "tags" {
 }
 
 resource "azurerm_service_plan" "this" {
+  count               = var.create_service_plan ? 1 : 0
   name                = "${var.name}-plan"
   resource_group_name = var.resource_group_name
   location            = var.location
@@ -60,7 +70,7 @@ resource "azurerm_linux_web_app" "this" {
   name                      = var.name
   resource_group_name       = var.resource_group_name
   location                  = var.location
-  service_plan_id           = azurerm_service_plan.this.id
+  service_plan_id           = var.create_service_plan ? azurerm_service_plan.this[0].id : var.existing_service_plan_id
   https_only                = true
   public_network_access_enabled = !var.enable_private_endpoint
   virtual_network_subnet_id = var.integration_subnet_id
@@ -116,6 +126,10 @@ resource "azurerm_role_assignment" "acr_pull" {
   principal_id                     = azurerm_linux_web_app.this.identity[0].principal_id
   principal_type                   = "ServicePrincipal"
   skip_service_principal_aad_check = true
+}
+
+output "service_plan_id" {
+  value = var.create_service_plan ? azurerm_service_plan.this[0].id : var.existing_service_plan_id
 }
 
 output "default_hostname" {

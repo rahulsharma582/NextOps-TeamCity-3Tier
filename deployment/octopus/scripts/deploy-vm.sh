@@ -13,16 +13,30 @@ workdir="$(mktemp -d)"
 trap 'rm -rf "$workdir"' EXIT
 cp deployment/vm/docker-compose.yaml "$workdir/docker-compose.yaml"
 
-encoded_password="$(POSTGRES_PASSWORD="$POSTGRES_PASSWORD" python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["POSTGRES_PASSWORD"], safe=""))')"
-cat > "$workdir/.env" <<EOF
-ACR_LOGIN_SERVER=$ACR_LOGIN_SERVER
-FRONTEND_IMAGE=$FRONTEND_IMAGE
-BACKEND_IMAGE=$BACKEND_IMAGE
-POSTGRES_DB=nextops
-POSTGRES_USER=nextops
-POSTGRES_PASSWORD=$POSTGRES_PASSWORD
-DATABASE_URL=postgresql+psycopg://nextops:$encoded_password@db:5432/nextops
-EOF
+python3 - "$workdir/.env" <<'PY'
+import json
+import os
+import sys
+from urllib.parse import quote
+
+password = os.environ["POSTGRES_PASSWORD"]
+values = {
+    "ACR_LOGIN_SERVER": os.environ["ACR_LOGIN_SERVER"],
+    "FRONTEND_IMAGE": os.environ["FRONTEND_IMAGE"],
+    "BACKEND_IMAGE": os.environ["BACKEND_IMAGE"],
+    "POSTGRES_DB": "nextops",
+    "POSTGRES_USER": "nextops",
+    "POSTGRES_PASSWORD": password,
+    "DATABASE_URL": (
+        "postgresql+psycopg://nextops:"
+        + quote(password, safe="")
+        + "@db:5432/nextops"
+    ),
+}
+with open(sys.argv[1], "w", encoding="utf-8") as env_file:
+    for key, value in values.items():
+        env_file.write(f"{key}={json.dumps(value)}\n")
+PY
 chmod 600 "$workdir/.env"
 
 ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "${VM_USER}@${VM_HOST}" \

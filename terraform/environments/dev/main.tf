@@ -4,7 +4,7 @@ resource "terraform_data" "configuration_guard" {
   input = var.deployment_target
   lifecycle {
     precondition {
-      condition = var.deployment_target == "none" || (var.enable_data_services && var.acr_name != null && var.acr_name != "")
+      condition = var.deployment_target == "none" || (var.acr_name != null && var.acr_name != "" && (var.deployment_target == "vm" || var.enable_data_services))
       error_message = "A compute deployment requires enable_data_services=true and a globally unique acr_name."
     }
     precondition {
@@ -123,6 +123,38 @@ module "key_vault" {
   private_dns_zone_id      = azurerm_private_dns_zone.key_vault[0].id
   tags                     = var.tags
   depends_on               = [azurerm_private_dns_zone_virtual_network_link.key_vault]
+}
+
+resource "azurerm_public_ip" "vm_nat" {
+  count               = var.deployment_target == "vm" ? 1 : 0
+  name                = "${local.common_name}-nat-pip"
+  location            = var.location
+  resource_group_name = module.rg.name
+  allocation_method   = "Static"
+  sku                 = "Standard"
+  tags                = var.tags
+}
+
+resource "azurerm_nat_gateway" "vm" {
+  count               = var.deployment_target == "vm" ? 1 : 0
+  name                = "${local.common_name}-nat"
+  location            = var.location
+  resource_group_name = module.rg.name
+  sku_name            = "Standard"
+  idle_timeout_in_minutes = 10
+  tags                = var.tags
+}
+
+resource "azurerm_nat_gateway_public_ip_association" "vm" {
+  count                = var.deployment_target == "vm" ? 1 : 0
+  nat_gateway_id       = azurerm_nat_gateway.vm[0].id
+  public_ip_address_id = azurerm_public_ip.vm_nat[0].id
+}
+
+resource "azurerm_subnet_nat_gateway_association" "vm" {
+  count          = var.deployment_target == "vm" ? 1 : 0
+  subnet_id      = module.network.subnet_ids["app"]
+  nat_gateway_id = azurerm_nat_gateway.vm[0].id
 }
 
 module "linux_vm" {

@@ -12,7 +12,7 @@ compose.yaml                # Local 3-tier stack
 deployment/
   vm/                       # Docker Compose deployment on Azure VMs
   paas/                     # App Service + managed PostgreSQL deployment notes
-  kubernetes/               # AKS namespace, Deployments, Services, HPA
+  kubernetes/               # AKS namespace, Deployments, Services, HPA, Ingress
 .teamcity/settings.kts      # TeamCity Kotlin DSL validation build
 terraform/
   modules/

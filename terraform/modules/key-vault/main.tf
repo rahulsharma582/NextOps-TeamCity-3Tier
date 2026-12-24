@@ -10,6 +10,12 @@ variable "location" {
 variable "tenant_id" {
   type = string
 }
+variable "private_endpoint_subnet_id" {
+  type = string
+}
+variable "private_dns_zone_id" {
+  type = string
+}
 variable "sku_name" {
   type    = string
   default = "standard"
@@ -31,6 +37,28 @@ resource "azurerm_key_vault" "this" {
   public_network_access_enabled = false
   tags                          = var.tags
 }
+
+resource "azurerm_private_endpoint" "this" {
+  name                = "${var.name}-pe"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  subnet_id           = var.private_endpoint_subnet_id
+
+  private_service_connection {
+    name                           = "${var.name}-privateserviceconnection"
+    private_connection_resource_id = azurerm_key_vault.this.id
+    subresource_names              = ["vault"]
+    is_manual_connection           = false
+  }
+
+  private_dns_zone_group {
+    name                 = "default"
+    private_dns_zone_ids = [var.private_dns_zone_id]
+  }
+
+  tags = var.tags
+}
+
 output "id" {
   value = azurerm_key_vault.this.id
 }

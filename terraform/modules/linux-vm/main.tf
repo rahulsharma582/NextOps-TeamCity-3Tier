@@ -44,6 +44,20 @@ resource "azurerm_network_security_rule" "octopus_ssh" {
   network_security_group_name = azurerm_network_security_group.this.name
 }
 
+resource "azurerm_network_security_rule" "deny_other_vnet_ssh" {
+  name                        = "Deny-Other-VNet-SSH"
+  priority                    = 110
+  direction                   = "Inbound"
+  access                      = "Deny"
+  protocol                    = "Tcp"
+  source_port_range           = "*"
+  destination_port_range      = "22"
+  source_address_prefix       = "VirtualNetwork"
+  destination_address_prefix  = "*"
+  resource_group_name         = var.resource_group_name
+  network_security_group_name = azurerm_network_security_group.this.name
+}
+
 resource "azurerm_network_interface" "this" {
   name                = "${var.name}-nic"
   location            = var.location

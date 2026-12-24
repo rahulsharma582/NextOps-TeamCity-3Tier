@@ -38,7 +38,7 @@ with open(sys.argv[1], "w", encoding="utf-8") as db_file:
         "POSTGRES_USER": "nextops",
         "POSTGRES_PASSWORD": password,
     }.items():
-        db_file.write(f"{key}={json.dumps(value)}\n")
+        db_file.write(f"{key}={json.dumps(value).replace(chr(36), chr(36) * 2)}\\n")
 with open(sys.argv[2], "w", encoding="utf-8") as backend_file:
     backend_file.write(f"DATABASE_URL={json.dumps(database_url)}\n")
 PY

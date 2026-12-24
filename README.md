@@ -33,8 +33,8 @@ scripts/                    # Local test helper
 
 ## CI/CD ownership
 
-- **TeamCity (CI):** backend tests, frontend build, Terraform formatting/validation, image build and ACR push. It creates an Octopus release and starts the Dev deployment when the secure Octopus parameters are configured.
-- **Octopus Deploy (CD):** owns the Dev → QA → Prod lifecycle, environment-scoped variables, deployment workers, approvals, deployment history and promotion of the same immutable image tag.
+- **TeamCity (CI):** backend tests, frontend build, Terraform formatting/validation, Trivy scans, image build and digest publication to ACR. It creates an Octopus release and starts the Dev deployment when the secure Octopus parameters are configured.
+- **Octopus Deploy (CD):** owns the Dev → QA → Prod lifecycle, environment-scoped variables, deployment workers, approvals, deployment history and promotion of the same digest-pinned image references.
 - **Terraform:** provisions infrastructure separately. Application deployments must not run Terraform apply implicitly.
 
 See `docs/TEAMCITY.md` and `deployment/octopus/README.md` for setup and required Octopus project variables/scripts.

@@ -13,7 +13,7 @@ Never commit .env, real terraform.tfvars, credentials, private keys, database UR
 
 ## Network and secrets
 
-PostgreSQL Flexible Server is private-only on a delegated subnet with private DNS. Key Vault has public access disabled and uses a private endpoint/RBAC. App Service uses regional VNet integration; AKS has a private API endpoint; VM has no public IP and uses NAT Gateway only for outbound traffic; ACR pull uses a short-lived Docker login with the scoped Octopus service principal. Octopus workers must have private network connectivity to VM/AKS targets.
+PostgreSQL Flexible Server is private-only on a delegated subnet with private DNS. Key Vault has public access disabled and uses a private endpoint/RBAC. App Service uses regional VNet integration with a private backend endpoint; AKS has a private API endpoint; VM has no public IP and uses NAT Gateway only for outbound traffic; ACR pull uses a short-lived Docker login with the scoped Octopus service principal. Octopus workers must have private network connectivity to VM/AKS targets.
 
 Sensitive PostgreSQL passwords passed to Terraform still enter Terraform state. Protect the remote state backend with encryption, RBAC and restricted access. The App Service connection string is configured as an app setting from a sensitive Terraform input; use a dedicated least-privilege application DB login and Key Vault references for production. For AKS, inject DATABASE_URL through Octopus sensitive variables or a managed secret integration, never a committed literal.
 

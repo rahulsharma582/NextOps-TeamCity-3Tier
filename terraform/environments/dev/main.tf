@@ -5,7 +5,7 @@ resource "terraform_data" "configuration_guard" {
   lifecycle {
     precondition {
       condition = var.deployment_target == "none" || (var.acr_name != null && var.acr_name != "" && (var.deployment_target == "vm" || var.enable_data_services))
-      error_message = "A compute deployment requires enable_data_services=true and a globally unique acr_name."
+      error_message = "A compute deployment requires a globally unique acr_name; App Service and AKS also require enable_data_services=true."
     }
     precondition {
       condition = !var.enable_data_services || (var.postgres_server_name != null && var.postgres_server_name != "" && var.postgres_admin_password != null && var.key_vault_name != null && var.key_vault_name != "")
@@ -188,8 +188,8 @@ module "frontend_appservice" {
   sku_name              = var.app_service_sku
   docker_image          = "nextops-frontend:bootstrap"
   container_port        = 80
-  acr_login_server      = try(try(module.acr[0].login_server, ""), "")
-  acr_id                = try(try(module.acr[0].id, ""), "")
+  acr_login_server      = try(module.acr[0].login_server, "")
+  acr_id                = try(module.acr[0].id, "")
   integration_subnet_id = module.network.subnet_ids["appservice"]
   app_settings = {
     BACKEND_URL = "https://${try(module.backend_appservice[0].default_hostname, "")}"

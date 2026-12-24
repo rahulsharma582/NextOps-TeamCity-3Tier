@@ -168,6 +168,7 @@ module "linux_vm" {
   admin_ssh_public_key = var.vm_admin_ssh_public_key
   vm_size             = var.vm_size
   tags                = var.tags
+  depends_on          = [azurerm_subnet_nat_gateway_association.vm]
 }
 
 resource "azurerm_role_assignment" "vm_acr_pull" {

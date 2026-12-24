@@ -40,7 +40,8 @@ Use Octopus variable sets scoped by environment for non-secret values. Store pas
 | Octopus variable | Script environment variable | Purpose |
 |---|---|---|
 | `Deploy.Target` | `DEPLOY_TARGET` | `vm`, `appservice`, or `aks` |
-| `Acr.LoginServer` | `ACR_LOGIN_SERVER` | ACR login server |\n| `Acr.PullUsername` | `ACR_PULL_USERNAME` | VM-only pull service principal client ID |\n| `Acr.PullPassword` | `ACR_PULL_PASSWORD` | VM-only pull service principal secret; sensitive |
+| `Acr.LoginServer` | `ACR_LOGIN_SERVER` | ACR login server |
+| `Acr.PullUsername` | `ACR_PULL_USERNAME` | VM-only pull service principal client ID |\n| `Acr.PullPassword` | `ACR_PULL_PASSWORD` | VM-only pull service principal secret; sensitive |
 | `Images.Frontend` | `FRONTEND_IMAGE` | Full immutable frontend image reference |
 | `Images.Backend` | `BACKEND_IMAGE` | Full immutable backend image reference |
 | `Git.Commit` | `GIT_COMMIT` | Exact source commit SHA for this release |

@@ -21,6 +21,7 @@ object ValidateAndTest : BuildType({
         script {
             name = "Backend tests"
             scriptContent = """
+                set -euo pipefail
                 python -m pip install -r applications/backend/requirements.txt
                 cd applications/backend
                 python -m pytest -q
@@ -30,6 +31,7 @@ object ValidateAndTest : BuildType({
         script {
             name = "Frontend build"
             scriptContent = """
+                set -euo pipefail
                 cd applications/frontend
                 npm install
                 npm run build
@@ -37,58 +39,27 @@ object ValidateAndTest : BuildType({
         }
 
         script {
-            name = "Terraform formatting"
+            name = "Terraform fmt and validate"
             scriptContent = """
+                set -euo pipefail
                 terraform fmt -check -recursive terraform
                 for env in dev qa prod; do
-                  terraform -chdir="terraform/environments/${' init -backend=false -input=false
-                  terraform -chdir="terraform/environments/$env" validate
+                  terraform -chdir="terraform/environments/${'$'}env" init -backend=false -input=false
+                  terraform -chdir="terraform/environments/${'$'}env" validate
                 done
             """.trimIndent()
         }
 
         script {
-            name = "Build and publish images; create Octopus release and deploy Dev"
+            name = "Build images and create Octopus Dev release"
             scriptContent = """
                 set -euo pipefail
-                if [[ -z "${ACR_LOGIN_SERVER:-}" || -z "${IMAGE_TAG:-}" ]]; then
-                  echo "Image publishing skipped: configure ACR_LOGIN_SERVER and IMAGE_TAG in TeamCity parameters."
+                if [[ -z "${'$'}{ACR_LOGIN_SERVER:-}" || -z "${'$'}{IMAGE_TAG:-}" ]]; then
+                  echo "Image publishing skipped: configure ACR_LOGIN_SERVER and IMAGE_TAG."
                   exit 0
                 fi
                 bash deployment/octopus/scripts/build-and-push-images.sh
-                if [[ -n "${OCTOPUS_URL:-}" ]]; then
-                  bash deployment/octopus/scripts/create-release-and-deploy-dev.sh
-                else
-                  echo "Octopus release skipped: configure OCTOPUS_URL, OCTOPUS_API_KEY and OCTOPUS_SPACE."
-                fi
-            """.trimIndent()
-        }
-    }
-
-    triggers {
-        vcs { }
-    }
-
-    params {
-        param("env.IMAGE_TAG", "%build.number%")
-    }
-})
-}env" init -backend=false -input=false
-                  terraform -chdir="terraform/environments/$env" validate
-                done
-            """.trimIndent()
-        }
-
-        script {
-            name = "Build and publish images; create Octopus release and deploy Dev"
-            scriptContent = """
-                set -euo pipefail
-                if [[ -z "${ACR_LOGIN_SERVER:-}" || -z "${IMAGE_TAG:-}" ]]; then
-                  echo "Image publishing skipped: configure ACR_LOGIN_SERVER and IMAGE_TAG in TeamCity parameters."
-                  exit 0
-                fi
-                bash deployment/octopus/scripts/build-and-push-images.sh
-                if [[ -n "${OCTOPUS_URL:-}" ]]; then
+                if [[ -n "${'$'}{OCTOPUS_URL:-}" ]]; then
                   bash deployment/octopus/scripts/create-release-and-deploy-dev.sh
                 else
                   echo "Octopus release skipped: configure OCTOPUS_URL, OCTOPUS_API_KEY and OCTOPUS_SPACE."

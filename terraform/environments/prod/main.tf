@@ -167,13 +167,14 @@ module "linux_vm" {
   admin_ssh_public_key = var.vm_admin_ssh_public_key
   vm_size              = var.vm_size
   tags                 = var.tags
+  depends_on           = [azurerm_subnet_nat_gateway_association.vm]
 }
 
 resource "azurerm_role_assignment" "vm_acr_pull" {
   count                = var.deployment_target == "vm" ? 1 : 0
-  scope                = module.acr[0].id
+  scope                = try(module.acr[0].id, null)
   role_definition_name = "AcrPull"
-  principal_id         = module.linux_vm[0].principal_id
+  principal_id         = try(module.linux_vm[0].principal_id, null)
 }
 
 module "backend_appservice" {
@@ -185,11 +186,11 @@ module "backend_appservice" {
   sku_name              = var.app_service_sku
   docker_image          = "nextops-backend:bootstrap"
   container_port        = 8000
-  acr_login_server      = module.acr[0].login_server
-  acr_id                = module.acr[0].id
+  acr_login_server      = try(module.acr[0].login_server, "")
+  acr_id                = try(module.acr[0].id, "")
   integration_subnet_id = module.network.subnet_ids["appservice"]
   app_settings = {
-    DATABASE_URL = "postgresql+psycopg://${var.postgres_admin_login}:${urlencode(var.postgres_admin_password)}@${module.postgres[0].fqdn}:5432/nextops?sslmode=require"
+    DATABASE_URL = "postgresql+psycopg://${var.postgres_admin_login}:${urlencode(coalesce(var.postgres_admin_password, ""))}@${try(module.postgres[0].fqdn, "")}:5432/nextops?sslmode=require"
   }
   tags       = var.tags
   depends_on = [module.postgres]
@@ -208,7 +209,7 @@ module "frontend_appservice" {
   acr_id                = module.acr[0].id
   integration_subnet_id = module.network.subnet_ids["appservice"]
   app_settings = {
-    BACKEND_URL = "https://${module.backend_appservice[0].default_hostname}"
+    BACKEND_URL = "https://${try(module.backend_appservice[0].default_hostname, "")}"
   }
   tags       = var.tags
   depends_on = [module.backend_appservice]
@@ -232,5 +233,5 @@ resource "azurerm_role_assignment" "aks_acr_pull" {
   count                = var.deployment_target == "aks" ? 1 : 0
   scope                = module.acr[0].id
   role_definition_name = "AcrPull"
-  principal_id         = module.aks[0].kubelet_identity_object_id
+  principal_id         = try(module.aks[0].kubelet_identity_object_id, null)
 }

@@ -6,7 +6,8 @@ The Terraform environment roots now support `deployment_target = "appservice"` w
 - A private PostgreSQL Flexible Server on a delegated subnet and private DNS zone.
 - A private RBAC-enabled Key Vault with a private endpoint.
 - Separate Linux Web Apps for frontend (Nginx) and backend (FastAPI), each with a system-assigned identity and ACR pull role.
-- Regional VNet integration for both Web Apps so the backend can reach private PostgreSQL.
+- Regional VNet integration for both Web Apps so the backend can reach private PostgreSQL and the frontend can reach the backend private endpoint.
+- A private endpoint and `privatelink.azurewebsites.net` DNS link for the backend Web App; only the frontend remains publicly reachable over HTTPS.
 
 Set globally unique `acr_name`, `postgres_server_name`, `key_vault_name` and `app_service_name_prefix` values in the environment tfvars. Supply `postgres_admin_password`, `teamcity_acr_pusher_object_id` and `appservice_deployer_object_id` through secure Terraform variables. The Terraform state contains the database connection string because it is configured as an App Service setting; secure the remote state and replace the admin DB login with a dedicated least-privilege application login before production use.
 

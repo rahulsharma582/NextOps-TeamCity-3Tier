@@ -31,6 +31,18 @@ variable "enable_data_services" {
   type        = bool
   default     = false
 }
+variable "teamcity_acr_pusher_object_id" {
+  description = "Object ID of the TeamCity agent managed identity or service principal that pushes images to ACR."
+  type        = string
+  default     = null
+  nullable    = true
+}
+variable "appservice_deployer_object_id" {
+  description = "Object ID of the Octopus Azure service principal used to deploy Linux Web Apps."
+  type        = string
+  default     = null
+  nullable    = true
+}
 variable "acr_name" {
   description = "Globally unique 5-50 character Azure Container Registry name; required when a compute target is enabled."
   type        = string

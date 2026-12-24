@@ -232,6 +232,20 @@ module "backend_appservice" {
   depends_on = [module.postgres]
 }
 
+resource "azurerm_role_assignment" "octopus_frontend_webapp" {
+  count                = var.deployment_target == "appservice" && var.enable_data_services ? 1 : 0
+  scope                = try(module.frontend_appservice[0].id, "")
+  role_definition_name = "Website Contributor"
+  principal_id         = var.appservice_deployer_object_id
+}
+
+resource "azurerm_role_assignment" "octopus_backend_webapp" {
+  count                = var.deployment_target == "appservice" && var.enable_data_services ? 1 : 0
+  scope                = try(module.backend_appservice[0].id, "")
+  role_definition_name = "Website Contributor"
+  principal_id         = var.appservice_deployer_object_id
+}
+
 module "aks" {
   count                    = var.deployment_target == "aks" ? 1 : 0
   source                   = "../../modules/aks"

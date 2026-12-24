@@ -23,3 +23,4 @@ enable_data_services = false
 # postgres_admin_password = "use-a-secure-secret-source"
 # key_vault_name = "globallyunique-kv-name"
 # vm_admin_ssh_public_key = "ssh-ed25519 AAAA..."
+# aks_deployer_object_id = "Octopus-service-principal-object-id"

@@ -10,7 +10,7 @@ The three independent environment roots (`dev`, `qa`, `prod`) wire the shared in
 | `acr` | When `deployment_target` is not `none` | Basic ACR, admin account disabled |
 | `postgres-flexible` | When `enable_data_services=true` | Private Flexible Server, delegated subnet and private DNS |
 | `key-vault` | When `enable_data_services=true` | RBAC, public access disabled, private endpoint and private DNS |
-| `linux-vm` | `deployment_target=vm` | Private Ubuntu VM, SSH key only, Docker/Compose bootstrap, outbound NAT |
+| `linux-vm` | `deployment_target=vm` | Private Ubuntu VM, SSH key only, inbound SSH restricted to the Octopus worker CIDR, Docker/Compose bootstrap, outbound NAT |
 | `app-service` | `deployment_target=appservice` | Frontend and backend Linux Web Apps, backend private endpoint/DNS, managed identity ACR pull, VNet integration |
 | `aks` | `deployment_target=aks` | Managed identity, Azure RBAC, OIDC/workload identity, Azure CNI overlay, Log Analytics |
 

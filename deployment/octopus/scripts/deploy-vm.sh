@@ -6,6 +6,8 @@ set -euo pipefail
 : "${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}"
 : "${BACKEND_IMAGE:?Set BACKEND_IMAGE}"
 : "${ACR_LOGIN_SERVER:?Set ACR_LOGIN_SERVER}"
+: "${ACR_PULL_USERNAME:?Set ACR_PULL_USERNAME to the pull-only service principal client ID}"
+: "${ACR_PULL_PASSWORD:?Set ACR_PULL_PASSWORD as a sensitive Octopus variable}"
 : "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD as a sensitive Octopus variable}"
 
 command -v python3 >/dev/null || { echo "python3 is required on the Octopus worker" >&2; exit 1; }
@@ -50,10 +52,14 @@ scp -q -o BatchMode=yes -o StrictHostKeyChecking=yes \
   "${VM_USER}@${VM_HOST}:/opt/nextops/"
 
 ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "${VM_USER}@${VM_HOST}" \
-  "chmod 600 /opt/nextops/.env /opt/nextops/db.env /opt/nextops/backend.env && cd /opt/nextops && \
-   sudo az login --identity --allow-no-subscriptions >/dev/null && \
-   sudo az acr login --name '${ACR_LOGIN_SERVER%%.*}' >/dev/null && \
-   sudo docker compose pull && sudo docker compose up -d --remove-orphans"
+  "chmod 600 /opt/nextops/.env /opt/nextops/db.env /opt/nextops/backend.env"
+
+# Stream the short-lived ACR credential over SSH stdin; it is not placed in command arguments.
+printf '%s' "$ACR_PULL_PASSWORD" | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "${VM_USER}@${VM_HOST}" \
+  "sudo docker login '$ACR_LOGIN_SERVER' --username '$ACR_PULL_USERNAME' --password-stdin"
+
+ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "${VM_USER}@${VM_HOST}" \
+  "set +e; cd /opt/nextops; sudo docker compose pull && sudo docker compose up -d --remove-orphans; status=\$?; sudo docker logout '$ACR_LOGIN_SERVER' >/dev/null 2>&1 || true; exit \$status"
 
 ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "${VM_USER}@${VM_HOST}" \
   "sudo docker image prune -f"

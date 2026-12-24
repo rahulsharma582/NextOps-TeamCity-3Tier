@@ -25,7 +25,7 @@ Never echo secure parameters. Use least-privilege ACR push and Octopus permissio
 2. Frontend production build (`npm run build`).
 3. Terraform formatting and validation for each environment root.
 4. Trivy filesystem, secret, vulnerability and Terraform misconfiguration scans.
-5. Container build and push using `deployment/octopus/scripts/build-and-push-images.sh`.
+5. Container build/push and ACR tag locking using `deployment/octopus/scripts/build-and-push-images.sh`; validate the manifest with `validate-release.sh`.
 6. Publish `artifacts/release-manifest.json` as a TeamCity artifact.
 7. Create an Octopus release using that exact build/tag and Git commit SHA. Deploy to Dev; Octopus lifecycle controls QA and Prod.
 

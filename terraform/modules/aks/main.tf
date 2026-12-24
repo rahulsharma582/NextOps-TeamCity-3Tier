@@ -10,6 +10,9 @@ variable "location" {
 variable "dns_prefix" {
   type = string
 }
+variable "tenant_id" {
+  type = string
+}
 variable "subnet_id" {
   type = string
 }
@@ -43,6 +46,11 @@ resource "azurerm_kubernetes_cluster" "this" {
   oidc_issuer_enabled = true
   workload_identity_enabled = true
   role_based_access_control_enabled = true
+
+  azure_active_directory_role_based_access_control {
+    tenant_id          = var.tenant_id
+    azure_rbac_enabled = true
+  }
 
   default_node_pool {
     name           = "system"

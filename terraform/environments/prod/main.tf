@@ -197,6 +197,23 @@ resource "azurerm_role_assignment" "vm_acr_pull" {
   skip_service_principal_aad_check = true
 }
 
+resource "azurerm_private_dns_zone" "appservice" {
+  count               = var.deployment_target == "appservice" ? 1 : 0
+  name                = "privatelink.azurewebsites.net"
+  resource_group_name = module.rg.name
+  tags                = var.tags
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "appservice" {
+  count                 = var.deployment_target == "appservice" ? 1 : 0
+  name                  = "${local.common_name}-appservice-dns-link"
+  resource_group_name   = module.rg.name
+  private_dns_zone_name = azurerm_private_dns_zone.appservice[0].name
+  virtual_network_id    = module.network.vnet_id
+  registration_enabled  = false
+  tags                  = var.tags
+}
+
 module "backend_appservice" {
   count                 = var.deployment_target == "appservice" && var.enable_data_services ? 1 : 0
   source                = "../../modules/app-service"
@@ -209,11 +226,14 @@ module "backend_appservice" {
   acr_login_server      = try(module.acr[0].login_server, "")
   acr_id                = try(module.acr[0].id, "")
   integration_subnet_id = module.network.subnet_ids["appservice"]
+  enable_private_endpoint = true
+  private_endpoint_subnet_id = module.network.subnet_ids["private-endpoints"]
+  private_dns_zone_id = try(azurerm_private_dns_zone.appservice[0].id, "")
   app_settings = {
     DATABASE_URL = "postgresql+psycopg://${var.postgres_admin_login}:${urlencode(coalesce(var.postgres_admin_password, "NOT_SET"))}@${try(module.postgres[0].fqdn, "")}:5432/nextops?sslmode=require"
   }
   tags       = var.tags
-  depends_on = [module.postgres]
+  depends_on = [module.postgres, azurerm_private_dns_zone_virtual_network_link.appservice]
 }
 
 module "frontend_appservice" {
@@ -228,6 +248,9 @@ module "frontend_appservice" {
   acr_login_server      = try(module.acr[0].login_server, "")
   acr_id                = try(module.acr[0].id, "")
   integration_subnet_id = module.network.subnet_ids["appservice"]
+  enable_private_endpoint = false
+  private_endpoint_subnet_id = module.network.subnet_ids["private-endpoints"]
+  private_dns_zone_id = try(azurerm_private_dns_zone.appservice[0].id, "")
   app_settings = {
     BACKEND_URL = "https://${try(module.backend_appservice[0].default_hostname, "")}"
   }

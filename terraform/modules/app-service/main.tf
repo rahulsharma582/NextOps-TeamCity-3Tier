@@ -28,8 +28,9 @@ variable "integration_subnet_id" {
   type = string
 }
 variable "app_settings" {
-  type    = map(string)
-  default = {}
+  type      = map(string)
+  default   = {}
+  sensitive = true
 }
 variable "tags" {
   type    = map(string)

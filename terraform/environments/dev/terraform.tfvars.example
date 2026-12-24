@@ -34,4 +34,5 @@ enable_data_services = false
 # key_vault_name = "globallyunique-kv-name"
 # vm_admin_ssh_public_key = "ssh-ed25519 AAAA..."
 # vm_acr_puller_object_id = "Octopus-VM-ACR-pull-service-principal-object-id"
+# octopus_worker_subnet_cidr = "10.40.10.0/24" # Private Octopus worker subnet or a single IP /32
 # aks_deployer_object_id = "Octopus-AKS-deployer-object-id"

@@ -1,25 +1,42 @@
 # Reusable Azure modules
 
-These child modules are building blocks; they are not all instantiated by the current environment roots yet.
+The three independent environment roots (`dev`, `qa`, `prod`) wire the shared infrastructure and optional deployment modules. Each root has its own AzureRM provider configuration and environment-specific `terraform.tfvars.example`.
 
-| Module | Purpose | Important inputs / notes |
+| Module | Instantiated by roots | Design |
 |---|---|---|
-| `resource-group` | Resource group | name, location, tags |
-| `network` | VNet and subnets using `for_each` | address space and subnet map |
-| `monitoring` | Log Analytics workspace | workspace name and retention |
-| `acr` | Azure Container Registry | use managed identity/RBAC; admin user disabled by default |
-| `key-vault` | RBAC-enabled Key Vault | public access disabled; create a private endpoint and DNS integration before use |
-| `postgres-flexible` | PostgreSQL Flexible Server | requires delegated subnet and private DNS zone IDs; public access disabled; password is sensitive |
-| `linux-vm` | Ubuntu VM with SSH key only | private NIC, no public IP, NSG initially has no inbound rules |
-| `app-service` | Linux Web App for Containers | HTTPS-only and system-assigned identity |
-| `aks` | AKS cluster | managed identity, Azure RBAC, OIDC/workload identity and Log Analytics |
+| `resource-group` | Always | Environment resource group |
+| `network` | Always | VNet and `for_each` subnet map; optional subnet delegation |
+| `monitoring` | Always | Log Analytics workspace |
+| `acr` | When `deployment_target` is not `none` | Basic ACR, admin account disabled |
+| `postgres-flexible` | When `enable_data_services=true` | Private Flexible Server, delegated subnet and private DNS |
+| `key-vault` | When `enable_data_services=true` | RBAC, public access disabled, private endpoint and private DNS |
+| `linux-vm` | `deployment_target=vm` | Private Ubuntu VM, SSH key only, system identity, Docker/Compose/Azure CLI bootstrap |
+| `app-service` | `deployment_target=appservice` | Frontend and backend Linux Web Apps, managed identity ACR pull, VNet integration |
+| `aks` | `deployment_target=aks` | Managed identity, Azure RBAC, OIDC/workload identity, Azure CNI overlay, Log Analytics |
 
-## Deployment design
+## Environment selection
 
-Keep the root modules for dev, qa and prod independent. Use environment-specific tfvars and remote state keys. Instantiate only the compute target selected for that environment; do not create VM, App Service and AKS together unless that is explicitly required and budgeted.
+Set exactly one compute target per environment:
 
-The PostgreSQL module expects a subnet already delegated to `Microsoft.DBforPostgreSQL/flexibleServers` and a private DNS zone ending in `postgres.database.azure.com`. Link that zone to the VNet. Do not pass a general-purpose application subnet.
+- `none`: only resource group, VNet/subnets and Log Analytics are created.
+- `vm`: creates ACR, a private VM and NAT Gateway egress. VM has no public IP and no inbound NSG rules; the Octopus worker must reach it over the private network. The VM stack includes its own PostgreSQL container.
+- `appservice`: requires `enable_data_services=true`; creates ACR, private PostgreSQL, private Key Vault and two VNet-integrated Web Apps.
+- `aks`: requires `enable_data_services=true`; creates ACR, private PostgreSQL, private Key Vault and AKS.
 
-The Key Vault module disables public network access. It is intentionally not reachable until its private endpoint, private DNS zone and VNet link are provisioned. Grant access through Azure RBAC, not access policies.
+The example tfvars deliberately set `deployment_target = "none"` and `enable_data_services = false` to avoid creating billable compute/database services by default. Set globally unique ACR, PostgreSQL and Key Vault names and supply passwords/SSH public keys through secure Terraform variables only after approving cost and network design.
 
-No secrets, SSH private keys, subscription IDs or credentials belong in tfvars or Git. Supply sensitive values from the CI/CD secret store at plan/apply time.
+## Network requirements
+
+The subnet map includes:
+- `app` for VM or AKS nodes.
+- `postgres` delegated to `Microsoft.DBforPostgreSQL/flexibleServers`.
+- `private-endpoints` for private endpoint NICs.
+- `appservice` delegated to `Microsoft.Web/serverFarms` for regional App Service VNet integration.
+
+The PostgreSQL private DNS zone is linked to the environment VNet. Key Vault uses `privatelink.vaultcore.azure.net` with a private endpoint and VNet link. ACR is Basic with public registry access and admin authentication disabled; managed identities receive `AcrPull`.
+
+## State and secrets
+
+Configure a separate remote state backend/key for each environment before plan/apply. Supply `ARM_SUBSCRIPTION_ID` and Azure CLI/workload identity authentication to the runner. Sensitive PostgreSQL passwords are Terraform sensitive variables, but still enter Terraform state: secure the backend with encryption, RBAC and state access controls. Never commit real tfvars, database URLs, passwords, private SSH keys, subscription IDs or credentials.
+
+No Azure resources are created by GitHub commits. Review the plan and cost before any apply.

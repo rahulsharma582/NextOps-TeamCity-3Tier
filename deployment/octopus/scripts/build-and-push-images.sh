@@ -9,19 +9,22 @@ set -euo pipefail
 # Use the scoped AcrPush service principal; do not enable the ACR admin account.
 printf '%s' "$ACR_PASSWORD" | docker login "$ACR_LOGIN_SERVER" \
   --username "$ACR_USERNAME" --password-stdin
-trap 'docker logout "$ACR_LOGIN_SERVER" >/dev/null 2>&1 || true' EXIT
+trap 'docker logout "$ACR_LOGIN_SERVER" >/dev/null 2>&1 || true; rm -rf "$workdir"' EXIT
+workdir="$(mktemp -d)"
 
 backend_tag="$ACR_LOGIN_SERVER/nextops-backend:$IMAGE_TAG"
 frontend_tag="$ACR_LOGIN_SERVER/nextops-frontend:$IMAGE_TAG"
 
 docker build -t "$backend_tag" applications/backend
 docker build -t "$frontend_tag" applications/frontend
-docker push "$backend_tag"
-docker push "$frontend_tag"
+docker push "$backend_tag" 2>&1 | tee "$workdir/backend-push.log"
+docker push "$frontend_tag" 2>&1 | tee "$workdir/frontend-push.log"
 
 # Pin the release manifest to registry digests, not mutable tags.
-backend_image="$(docker image inspect --format='{{index .RepoDigests 0}}' "$backend_tag")"
-frontend_image="$(docker image inspect --format='{{index .RepoDigests 0}}' "$frontend_tag")"
+backend_digest="$(awk '/digest: sha256:/ { print $3; exit }' "$workdir/backend-push.log")"
+frontend_digest="$(awk '/digest: sha256:/ { print $3; exit }' "$workdir/frontend-push.log")"
+backend_image="$ACR_LOGIN_SERVER/nextops-backend@$backend_digest"
+frontend_image="$ACR_LOGIN_SERVER/nextops-frontend@$frontend_digest"
 [[ "$backend_image" == *@sha256:* && "$frontend_image" == *@sha256:* ]] || {
   echo "ERROR: unable to resolve immutable ACR image digests" >&2
   exit 1
@@ -39,3 +42,4 @@ EOF
 
 docker logout "$ACR_LOGIN_SERVER" >/dev/null
 trap - EXIT
+rm -rf "$workdir"

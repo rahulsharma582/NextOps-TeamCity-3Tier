@@ -9,6 +9,12 @@ docker build -t "$ACR_LOGIN_SERVER/nextops-frontend:$IMAGE_TAG" applications/fro
 docker push "$ACR_LOGIN_SERVER/nextops-backend:$IMAGE_TAG"
 docker push "$ACR_LOGIN_SERVER/nextops-frontend:$IMAGE_TAG"
 
+# Lock published tags so a release cannot be silently overwritten.
+az acr repository update --name "${ACR_LOGIN_SERVER%%.*}" \\
+  --image "nextops-backend:$IMAGE_TAG" --write-enabled false
+az acr repository update --name "${ACR_LOGIN_SERVER%%.*}" \\
+  --image "nextops-frontend:$IMAGE_TAG" --write-enabled false
+
 mkdir -p artifacts
 cat > artifacts/release-manifest.json <<EOF
 {

@@ -1,11 +1,30 @@
-variable "name" { type = string }
-variable "resource_group_name" { type = string }
-variable "location" { type = string }
-variable "subnet_id" { type = string }
-variable "admin_username" { type = string default = "azureuser" }
-variable "admin_ssh_public_key" { type = string }
-variable "vm_size" { type = string default = "Standard_B2s" }
-variable "tags" { type = map(string) default = {} }
+variable "name" {
+  type = string
+}
+variable "resource_group_name" {
+  type = string
+}
+variable "location" {
+  type = string
+}
+variable "subnet_id" {
+  type = string
+}
+variable "admin_username" {
+  type    = string
+  default = "azureuser"
+}
+variable "admin_ssh_public_key" {
+  type = string
+}
+variable "vm_size" {
+  type    = string
+  default = "Standard_B2s"
+}
+variable "tags" {
+  type    = map(string)
+  default = {}
+}
 
 resource "azurerm_network_security_group" "this" {
   name                = "${var.name}-nsg"
@@ -32,13 +51,14 @@ resource "azurerm_network_interface_security_group_association" "this" {
 }
 
 resource "azurerm_linux_virtual_machine" "this" {
-  name                = var.name
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  size                = var.vm_size
-  admin_username      = var.admin_username
-  network_interface_ids = [azurerm_network_interface.this.id]
+  name                            = var.name
+  resource_group_name             = var.resource_group_name
+  location                        = var.location
+  size                            = var.vm_size
+  admin_username                  = var.admin_username
+  network_interface_ids           = [azurerm_network_interface.this.id]
   disable_password_authentication = true
+
   admin_ssh_key {
     username   = var.admin_username
     public_key = var.admin_ssh_public_key
@@ -53,9 +73,14 @@ resource "azurerm_linux_virtual_machine" "this" {
     sku       = "22_04-lts-gen2"
     version   = "latest"
   }
-  identity { type = "SystemAssigned" }
+  identity {
+    type = "SystemAssigned"
+  }
   tags = var.tags
 }
-
-output "private_ip" { value = azurerm_network_interface.this.private_ip_address }
-output "vm_id" { value = azurerm_linux_virtual_machine.this.id }
+output "private_ip" {
+  value = azurerm_network_interface.this.private_ip_address
+}
+output "vm_id" {
+  value = azurerm_linux_virtual_machine.this.id
+}

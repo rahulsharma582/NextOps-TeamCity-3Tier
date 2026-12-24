@@ -206,6 +206,8 @@ module "frontend_appservice" {
   resource_group_name   = module.rg.name
   location              = var.location
   sku_name              = var.app_service_sku
+  create_service_plan = false
+  existing_service_plan_id = try(module.backend_appservice[0].service_plan_id, null)
   docker_image          = "nextops-frontend:bootstrap"
   container_port        = 80
   acr_login_server      = try(module.acr[0].login_server, "")

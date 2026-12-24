@@ -14,6 +14,10 @@ variable "sku_name" {
 variable "docker_image" {
   type = string
 }
+variable "container_port" {
+  type    = number
+  default = 8000
+}
 variable "acr_login_server" {
   type = string
 }
@@ -51,7 +55,7 @@ resource "azurerm_linux_web_app" "this" {
   }
 
   app_settings = {
-    WEBSITES_PORT              = "8000"
+    WEBSITES_PORT              = tostring(var.container_port)
     DOCKER_REGISTRY_SERVER_URL = "https://${var.acr_login_server}"
   }
   tags = var.tags

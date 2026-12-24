@@ -1,7 +1,9 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
-const api = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+
+// Empty by default: Nginx proxies same-origin API requests to the backend service.
+const api = import.meta.env.VITE_API_BASE_URL || ''
 function App() {
  const [status,setStatus]=React.useState('Checking API…')
  React.useEffect(()=>{fetch(api+'/health').then(r=>r.json()).then(d=>setStatus(d.status)).catch(()=>setStatus('API unavailable'))},[])

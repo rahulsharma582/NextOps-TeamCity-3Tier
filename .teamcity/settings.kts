@@ -31,7 +31,7 @@ object ValidateAndTest : BuildType({
             name = "Frontend build"
             scriptContent = """
                 cd applications/frontend
-                npm ci
+                npm install
                 npm run build
             """.trimIndent()
         }
@@ -40,6 +40,10 @@ object ValidateAndTest : BuildType({
             name = "Terraform formatting"
             scriptContent = """
                 terraform fmt -check -recursive terraform
+                for env in dev qa prod; do
+                  terraform -chdir="terraform/environments/$env" init -backend=false -input=false
+                  terraform -chdir="terraform/environments/$env" validate
+                done
             """.trimIndent()
         }
 

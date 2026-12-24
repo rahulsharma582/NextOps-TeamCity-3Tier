@@ -16,6 +16,10 @@ resource "terraform_data" "configuration_guard" {
       error_message = "VM deployment requires vm_admin_ssh_public_key, vm_acr_puller_object_id and octopus_worker_subnet_cidr."
     }
     precondition {
+      condition     = var.deployment_target != "vm" || !var.enable_data_services
+      error_message = "VM mode uses PostgreSQL in its Docker Compose stack; disable enable_data_services to avoid creating an unused managed database and Key Vault."
+    }
+    precondition {
       condition = var.deployment_target != "aks" || (var.aks_deployer_object_id != null && var.aks_deployer_object_id != "")
       error_message = "AKS deployment requires aks_deployer_object_id for the Octopus service principal."
     }

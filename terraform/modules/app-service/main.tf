@@ -27,6 +27,16 @@ variable "acr_id" {
 variable "integration_subnet_id" {
   type = string
 }
+variable "enable_private_endpoint" {
+  type    = bool
+  default = false
+}
+variable "private_endpoint_subnet_id" {
+  type = string
+}
+variable "private_dns_zone_id" {
+  type = string
+}
 variable "app_settings" {
   type      = map(string)
   default   = {}
@@ -52,6 +62,7 @@ resource "azurerm_linux_web_app" "this" {
   location                  = var.location
   service_plan_id           = azurerm_service_plan.this.id
   https_only                = true
+  public_network_access_enabled = !var.enable_private_endpoint
   virtual_network_subnet_id = var.integration_subnet_id
 
   identity {
@@ -73,6 +84,28 @@ resource "azurerm_linux_web_app" "this" {
     WEBSITES_ENABLE_APP_SERVICE_STORAGE = "false"
     DOCKER_REGISTRY_SERVER_URL          = "https://${var.acr_login_server}"
   }, var.app_settings)
+
+  tags = var.tags
+}
+
+resource "azurerm_private_endpoint" "this" {
+  count               = var.enable_private_endpoint ? 1 : 0
+  name                = "${var.name}-pe"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+  subnet_id           = var.private_endpoint_subnet_id
+
+  private_service_connection {
+    name                           = "${var.name}-private-connection"
+    private_connection_resource_id = azurerm_linux_web_app.this.id
+    subresource_names              = ["sites"]
+    is_manual_connection           = false
+  }
+
+  private_dns_zone_group {
+    name                 = "default"
+    private_dns_zone_ids = [var.private_dns_zone_id]
+  }
 
   tags = var.tags
 }

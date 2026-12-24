@@ -37,7 +37,7 @@ scripts/                    # Local test helper
 - **Octopus Deploy (CD):** owns the Dev → QA → Prod lifecycle, environment-scoped variables, deployment workers, approvals, deployment history and promotion of the same digest-pinned image references.
 - **Terraform:** provisions infrastructure separately. Application deployments must not run Terraform apply implicitly.
 
-See `docs/TEAMCITY.md` and `deployment/octopus/README.md` for setup and required Octopus project variables/scripts.
+See `docs/TEAMCITY.md` and `deployment/octopus/README.md` for setup and required Octopus project variables/scripts. See [role-aligned use cases](docs/ROLE_USE_CASES.md) for practical interview scenarios mapped to Azure DevOps, SRE, DevSecOps and secrets/IAM responsibilities.
 
 ## Azure Terraform
 

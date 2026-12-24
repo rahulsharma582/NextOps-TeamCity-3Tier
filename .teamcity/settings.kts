@@ -71,6 +71,7 @@ object ValidateAndTest : BuildType({
                   exit 0
                 fi
                 bash deployment/octopus/scripts/build-and-push-images.sh
+                bash deployment/octopus/scripts/validate-release.sh artifacts/release-manifest.json
                 if [[ -n "${'$'}{OCTOPUS_URL:-}" && -n "${'$'}{OCTOPUS_SPACE:-}" && -n "${'$'}{OCTOPUS_API_KEY:-}" ]]; then
                   bash deployment/octopus/scripts/create-release-and-deploy-dev.sh
                 else

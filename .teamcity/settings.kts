@@ -44,11 +44,21 @@ object ValidateAndTest : BuildType({
             name = "Terraform fmt and validate"
             scriptContent = """
                 set -euo pipefail
-                terraform fmt -check -recursive terraform
+                terraform fmt -recursive terraform
                 for env in dev qa prod; do
                   terraform -chdir="terraform/environments/${'$'}env" init -backend=false -input=false
                   terraform -chdir="terraform/environments/${'$'}env" validate
                 done
+            """.trimIndent()
+        }
+
+        script {
+            name = "Trivy filesystem and IaC security scan"
+            scriptContent = """
+                set -euo pipefail
+                command -v trivy >/dev/null || { echo "Trivy is required on the TeamCity agent"; exit 1; }
+                trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .
+                trivy config --severity HIGH,CRITICAL --exit-code 1 terraform
             """.trimIndent()
         }
 

@@ -19,9 +19,9 @@ The three independent environment roots (`dev`, `qa`, `prod`) wire the shared in
 Set exactly one compute target per environment:
 
 - `none`: only resource group, VNet/subnets and Log Analytics are created.
-- `vm`: creates ACR, a private VM and NAT Gateway egress. VM has no public IP and no inbound NSG rules; the Octopus worker must reach it over the private network. The VM stack includes its own PostgreSQL container.
+- `vm`: creates ACR, a private VM and NAT Gateway egress. VM has no public IP and no inbound NSG rules; a NAT Gateway provides outbound package/registry access and the Octopus worker must reach it over the private network. The VM stack includes its own PostgreSQL container.
 - `appservice`: requires `enable_data_services=true`; creates ACR, private PostgreSQL, private Key Vault and two VNet-integrated Web Apps.
-- `aks`: requires `enable_data_services=true`; creates ACR, private PostgreSQL, private Key Vault and AKS.
+- `aks`: requires `enable_data_services=true` and `aks_deployer_object_id`; creates ACR, private PostgreSQL, private Key Vault and a private AKS API endpoint. The Octopus Azure service principal receives Cluster User and AKS RBAC Admin roles.
 
 The example tfvars deliberately set `deployment_target = "none"` and `enable_data_services = false` to avoid creating billable compute/database services by default. Set globally unique ACR, PostgreSQL and Key Vault names and supply passwords/SSH public keys through secure Terraform variables only after approving cost and network design.
 

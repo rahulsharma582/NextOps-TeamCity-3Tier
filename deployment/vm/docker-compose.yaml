@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [private]
+  backend:
+    image: ${ACR_LOGIN_SERVER}/nextops-backend:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: .env
+    depends_on: [db]
+    networks: [private, edge]
+  frontend:
+    image: ${ACR_LOGIN_SERVER}/nextops-frontend:${IMAGE_TAG}
+    restart: unless-stopped
+    ports: ["80:80"]
+    depends_on: [backend]
+    networks: [edge]
+volumes:
+  pgdata:
+networks:
+  private: {internal: true}
+  edge:

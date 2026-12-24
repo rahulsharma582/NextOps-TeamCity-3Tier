@@ -8,7 +8,7 @@ Octopus Deploy owns release creation, environment promotion, deployment executio
 
 ## Agent prerequisites
 
-Install Git, Python 3.12, Node 22, Terraform 1.6+, Docker Engine/Buildx, Azure CLI and (for relevant checks) kubectl/Helm, jq and curl. Configure a TeamCity agent identity that can push only to the target ACR repositories. Prefer Azure workload identity/service principal federation where supported; do not store client secrets in source control.
+Install Git, Python 3.12, Node 22, Terraform 1.6+, Docker Engine/Buildx, Trivy, Azure CLI and (for relevant checks) kubectl/Helm, jq and curl. Configure a TeamCity agent identity that can push only to the target ACR repositories. Prefer Azure workload identity/service principal federation where supported; do not store client secrets in source control.
 
 ## Secure TeamCity parameters
 
@@ -23,9 +23,10 @@ Never echo secure parameters. Use least-privilege ACR push and Octopus permissio
 
 1. Backend tests (`pytest`).
 2. Frontend production build (`npm run build`).
-3. Terraform format and validation for each environment root.
-4. Container build and push using `deployment/octopus/scripts/build-and-push-images.sh`.
-5. Publish `artifacts/release-manifest.json` as a TeamCity artifact.
-6. Create an Octopus release using that exact build/tag. Deploy to Dev; Octopus lifecycle controls QA and Prod.
+3. Terraform formatting and validation for each environment root.
+4. Trivy filesystem, secret, vulnerability and Terraform misconfiguration scans.
+5. Container build and push using `deployment/octopus/scripts/build-and-push-images.sh`.
+6. Publish `artifacts/release-manifest.json` as a TeamCity artifact.
+7. Create an Octopus release using that exact build/tag. Deploy to Dev; Octopus lifecycle controls QA and Prod.
 
 The Kotlin DSL now runs backend tests, frontend build, Terraform formatting, then (when configured) builds/pushes images and invokes the Octopus CLI to create a release and deploy Dev. Configure `ACR_LOGIN_SERVER`, an immutable SemVer `IMAGE_TAG` (the DSL defaults to `1.0.<build-counter>`), Azure CLI authentication, `OCTOPUS_URL`, `OCTOPUS_API_KEY` as a secure parameter, and `OCTOPUS_SPACE` in TeamCity. The Octopus project deployment process must define prompted variables `Images.Frontend` and `Images.Backend` and perform the target-specific deployment. QA and Prod promotions remain controlled by the Octopus lifecycle and approvals.

@@ -1,0 +1,4 @@
+location = "Central India"
+address_space = ["10.42.0.0/16"]
+subnets = { app = { address_prefixes = ["10.42.1.0/24"] }, data = { address_prefixes = ["10.42.2.0/24"] } }
+tags = { project = "NextOps", environment = "prod", managed_by = "Terraform" }

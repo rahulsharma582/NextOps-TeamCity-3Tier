@@ -109,6 +109,8 @@ resource "azurerm_role_assignment" "teamcity_acr_push" {
   scope                = try(module.acr[0].id, "")
   role_definition_name = "AcrPush"
   principal_id         = var.teamcity_acr_pusher_object_id
+  principal_type = "ServicePrincipal"
+  skip_service_principal_aad_check = true
 }
 
 module "postgres" {
@@ -192,6 +194,8 @@ resource "azurerm_role_assignment" "vm_acr_pull" {
   scope                = try(try(module.acr[0].id, ""), null)
   role_definition_name = "AcrPull"
   principal_id         = try(module.linux_vm[0].principal_id, null)
+  principal_type = "ServicePrincipal"
+  skip_service_principal_aad_check = true
 }
 
 module "frontend_appservice" {
@@ -237,6 +241,8 @@ resource "azurerm_role_assignment" "octopus_frontend_webapp" {
   scope                = try(module.frontend_appservice[0].id, "")
   role_definition_name = "Website Contributor"
   principal_id         = var.appservice_deployer_object_id
+  principal_type = "ServicePrincipal"
+  skip_service_principal_aad_check = true
 }
 
 resource "azurerm_role_assignment" "octopus_backend_webapp" {
@@ -244,6 +250,8 @@ resource "azurerm_role_assignment" "octopus_backend_webapp" {
   scope                = try(module.backend_appservice[0].id, "")
   role_definition_name = "Website Contributor"
   principal_id         = var.appservice_deployer_object_id
+  principal_type = "ServicePrincipal"
+  skip_service_principal_aad_check = true
 }
 
 module "aks" {
@@ -265,6 +273,8 @@ resource "azurerm_role_assignment" "aks_deployer_cluster_user" {
   scope                = try(module.aks[0].id, "")
   role_definition_name = "Azure Kubernetes Service Cluster User Role"
   principal_id         = var.aks_deployer_object_id
+  principal_type = "ServicePrincipal"
+  skip_service_principal_aad_check = true
 }
 
 resource "azurerm_role_assignment" "aks_deployer_rbac_admin" {
@@ -272,6 +282,8 @@ resource "azurerm_role_assignment" "aks_deployer_rbac_admin" {
   scope                = try(module.aks[0].id, "")
   role_definition_name = "Azure Kubernetes Service RBAC Admin"
   principal_id         = var.aks_deployer_object_id
+  principal_type = "ServicePrincipal"
+  skip_service_principal_aad_check = true
 }
 
 resource "azurerm_role_assignment" "aks_acr_pull" {
@@ -279,4 +291,6 @@ resource "azurerm_role_assignment" "aks_acr_pull" {
   scope                = try(module.acr[0].id, "")
   role_definition_name = "AcrPull"
   principal_id         = try(module.aks[0].kubelet_identity_object_id, null)
+  principal_type = "ServicePrincipal"
+  skip_service_principal_aad_check = true
 }

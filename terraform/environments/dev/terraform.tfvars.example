@@ -11,6 +11,13 @@ subnets = {
     }
   }
   private-endpoints = { address_prefixes = ["10.40.4.0/24"] }
+  appservice = {
+    address_prefixes = ["10.40.5.0/24"]
+    delegation = {
+      name = "appservice-integration"
+      service_delegation_name = "Microsoft.Web/serverFarms"
+    }
+  }
 }
 tags = { project = "NextOps", environment = "dev", managed_by = "Terraform" }
 

@@ -38,7 +38,7 @@ variable "vm_acr_puller_object_id" {
   nullable    = true
 }
 variable "teamcity_acr_pusher_object_id" {
-  description = "Object ID of the TeamCity agent managed identity or service principal that pushes images to ACR."
+  description = "Object ID of the dedicated TeamCity ACR push service principal."
   type        = string
   default     = null
   nullable    = true

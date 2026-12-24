@@ -8,13 +8,16 @@ set -euo pipefail
 : "${DATABASE_URL:?Set DATABASE_URL as a sensitive Octopus variable}"
 
 az aks get-credentials --resource-group "$AKS_RESOURCE_GROUP" --name "$AKS_CLUSTER_NAME" --overwrite-existing
-kubectl get namespace "$K8S_NAMESPACE" >/dev/null 2>&1 || kubectl create namespace "$K8S_NAMESPACE"
+kubectl apply -f deployment/kubernetes/namespace.yaml
+kubectl apply -f deployment/kubernetes/backend.yaml
+kubectl apply -f deployment/kubernetes/frontend.yaml
+kubectl apply -f deployment/kubernetes/hpa.yaml
 
 # Write the sensitive value to a short-lived, permission-restricted worker file.
 secret_file="$(mktemp)"
 chmod 600 "$secret_file"
 trap 'rm -f "$secret_file"' EXIT
-printf 'database-url=%s\\n' "$DATABASE_URL" > "$secret_file"
+printf 'database-url=%s\n' "$DATABASE_URL" > "$secret_file"
 kubectl -n "$K8S_NAMESPACE" create secret generic nextops-db \
   --from-env-file="$secret_file" --dry-run=client -o yaml | kubectl apply -f -
 rm -f "$secret_file"

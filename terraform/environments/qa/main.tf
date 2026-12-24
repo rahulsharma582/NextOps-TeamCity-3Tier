@@ -136,7 +136,8 @@ module "backend_appservice" {
   docker_image        = "nextops-backend:bootstrap"
   container_port      = 8000
   acr_login_server    = module.acr[0].login_server
-  acr_id              = module.acr[0].id
+  acr_id                 = module.acr[0].id
+  integration_subnet_id = module.network.subnet_ids["appservice"]
   app_settings = {
     DATABASE_URL = "postgresql+psycopg://${var.postgres_admin_login}:${urlencode(var.postgres_admin_password)}@${module.postgres[0].fqdn}:5432/nextops?sslmode=require"
   }
@@ -154,7 +155,8 @@ module "frontend_appservice" {
   docker_image        = "nextops-frontend:bootstrap"
   container_port      = 80
   acr_login_server    = module.acr[0].login_server
-  acr_id              = module.acr[0].id
+  acr_id                 = module.acr[0].id
+  integration_subnet_id = module.network.subnet_ids["appservice"]
   app_settings = {
     BACKEND_URL = "https://${module.backend_appservice[0].default_hostname}"
   }

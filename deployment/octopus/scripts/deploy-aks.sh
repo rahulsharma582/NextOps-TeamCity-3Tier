@@ -10,10 +10,15 @@ set -euo pipefail
 az aks get-credentials --resource-group "$AKS_RESOURCE_GROUP" --name "$AKS_CLUSTER_NAME" --overwrite-existing
 kubectl get namespace "$K8S_NAMESPACE" >/dev/null 2>&1 || kubectl create namespace "$K8S_NAMESPACE"
 
-# Create/update the Kubernetes secret without putting the connection string in shell history.
+# Write the sensitive value to a short-lived, permission-restricted worker file.
+secret_file="$(mktemp)"
+chmod 600 "$secret_file"
+trap 'rm -f "$secret_file"' EXIT
+printf 'database-url=%s\\n' "$DATABASE_URL" > "$secret_file"
 kubectl -n "$K8S_NAMESPACE" create secret generic nextops-db \
-  --from-literal=database-url="$DATABASE_URL" \
-  --dry-run=client -o yaml | kubectl apply -f -
+  --from-env-file="$secret_file" --dry-run=client -o yaml | kubectl apply -f -
+rm -f "$secret_file"
+trap - EXIT
 
 kubectl -n "$K8S_NAMESPACE" set image deployment/frontend frontend="$FRONTEND_IMAGE"
 kubectl -n "$K8S_NAMESPACE" set image deployment/backend backend="$BACKEND_IMAGE"

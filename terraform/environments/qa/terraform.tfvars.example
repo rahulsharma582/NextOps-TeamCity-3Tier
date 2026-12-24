@@ -17,6 +17,7 @@ tags = { project = "NextOps", environment = "qa", managed_by = "Terraform" }
 deployment_target = "none"
 enable_data_services = false
 # Set unique resource names and sensitive values only after cost/security approval.
+# app_service_name_prefix = "globallyuniqueapp-prefix"
 # acr_name = "globallyuniqueacrname"
 # postgres_server_name = "globallyunique-pg-name"
 # postgres_admin_password = "use-a-secure-secret-source"

@@ -1,0 +1,6 @@
+{
+  "releaseVersion": "1.0.0",
+  "gitCommit": "REPLACE_WITH_COMMIT_SHA",
+  "frontendImage": "REPLACE_WITH_ACR.azurecr.io/nextops-frontend:REPLACE_WITH_IMMUTABLE_BUILD_TAG",
+  "backendImage": "REPLACE_WITH_ACR.azurecr.io/nextops-backend:REPLACE_WITH_IMMUTABLE_BUILD_TAG"
+}

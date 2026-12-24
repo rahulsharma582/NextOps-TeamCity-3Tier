@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nextops}
+      POSTGRES_USER: ${POSTGRES_USER:-nextops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nextops} -d ${POSTGRES_DB:-nextops}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks: [private]
+  backend:
+    build: ./applications/backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      CORS_ORIGINS: http://localhost:8080
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [private, edge]
+  frontend:
+    build:
+      context: ./applications/frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    ports: ["8080:80"]
+    depends_on: [backend]
+    networks: [edge]
+volumes:
+  pgdata:
+networks:
+  private: {internal: true}
+  edge:

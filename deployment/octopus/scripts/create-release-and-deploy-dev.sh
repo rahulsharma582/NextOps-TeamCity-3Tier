@@ -12,7 +12,7 @@ frontend="$ACR_LOGIN_SERVER/nextops-frontend:$IMAGE_TAG"
 backend="$ACR_LOGIN_SERVER/nextops-backend:$IMAGE_TAG"
 
 # Authenticate without printing the API key.
-octopus login --server "$OCTOPUS_URL" --api-key "$OCTOPUS_API_KEY" --no-prompt
+OCTOPUS_CLI_API_KEY="$OCTOPUS_API_KEY" octopus login --server "$OCTOPUS_URL" --no-prompt
 octopus release create --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \
   --version "$IMAGE_TAG" --no-prompt
 octopus release deploy --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \

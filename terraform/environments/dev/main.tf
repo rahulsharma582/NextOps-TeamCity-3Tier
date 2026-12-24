@@ -191,7 +191,7 @@ module "linux_vm" {
 
 resource "azurerm_role_assignment" "vm_acr_pull" {
   count                = var.deployment_target == "vm" ? 1 : 0
-  scope                = try(try(module.acr[0].id, ""), null)
+  scope                = try(module.acr[0].id, null)
   role_definition_name = "AcrPull"
   principal_id         = var.vm_acr_puller_object_id
   principal_type = "ServicePrincipal"

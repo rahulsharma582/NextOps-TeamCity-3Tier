@@ -17,6 +17,11 @@ frontend_tag="$ACR_LOGIN_SERVER/nextops-frontend:$IMAGE_TAG"
 
 docker build -t "$backend_tag" applications/backend
 docker build -t "$frontend_tag" applications/frontend
+
+command -v trivy >/dev/null || { echo "ERROR: Trivy is required to scan built images" >&2; exit 1; }
+trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$backend_tag"
+trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$frontend_tag"
+
 docker push "$backend_tag" 2>&1 | tee "$workdir/backend-push.log"
 docker push "$frontend_tag" 2>&1 | tee "$workdir/frontend-push.log"
 

@@ -33,7 +33,7 @@ resource "azurerm_key_vault" "this" {
   sku_name                      = var.sku_name
   soft_delete_retention_days    = 90
   purge_protection_enabled      = true
-  enable_rbac_authorization     = true
+  rbac_authorization_enabled    = true
   public_network_access_enabled = false
   tags                          = var.tags
 }

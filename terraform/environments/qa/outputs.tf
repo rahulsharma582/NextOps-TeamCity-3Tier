@@ -9,3 +9,7 @@ output "vm_private_ip" { value = try(module.linux_vm[0].private_ip, null) }
 output "frontend_appservice_hostname" { value = try(module.frontend_appservice[0].default_hostname, null) }
 output "backend_appservice_hostname" { value = try(module.backend_appservice[0].default_hostname, null) }
 output "aks_name" { value = try(module.aks[0].name, null) }
+
+output "vm_nat_public_ip" {
+  value = try(azurerm_public_ip.vm_nat[0].ip_address, null)
+}

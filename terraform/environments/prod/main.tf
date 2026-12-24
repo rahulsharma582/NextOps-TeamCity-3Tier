@@ -1,6 +1,6 @@
 data "azurerm_client_config" "current" {}
 
-locals {
+resource "terraform_data" "configuration_guard" {\n  input = var.deployment_target\n  lifecycle {\n    precondition {\n      condition = var.deployment_target == "none" || (var.enable_data_services && var.acr_name != null && var.acr_name != "")\n      error_message = "A compute deployment requires enable_data_services=true and a globally unique acr_name."\n    }\n    precondition {\n      condition = !var.enable_data_services || (var.postgres_server_name != null && var.postgres_server_name != "" && var.postgres_admin_password != null && var.key_vault_name != null && var.key_vault_name != "")\n      error_message = "Data services require postgres_server_name, postgres_admin_password and key_vault_name."\n    }\n    precondition {\n      condition = var.deployment_target != "vm" || (var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != "")\n      error_message = "VM deployment requires vm_admin_ssh_public_key."\n    }\n  }\n}\n\nlocals {
   common_name     = "${var.project}-prod"
   create_compute  = var.deployment_target != "none"
   create_database = var.enable_data_services

@@ -79,6 +79,16 @@ variable "vm_size" {
   type    = string
   default = "Standard_B2s"
 }
+variable "app_service_name_prefix" {
+  description = "Optional globally unique lowercase prefix for the two App Service names."
+  type        = string
+  default     = null
+  nullable    = true
+  validation {
+    condition     = var.app_service_name_prefix == null || can(regex("^[a-z0-9][a-z0-9-]{0,49}[a-z0-9]$", var.app_service_name_prefix))
+    error_message = "app_service_name_prefix must be 2-51 lowercase letters, numbers or hyphens and cannot start/end with a hyphen."
+  }
+}
 variable "app_service_sku" {
   type    = string
   default = "B1"

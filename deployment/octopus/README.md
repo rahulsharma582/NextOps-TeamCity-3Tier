@@ -18,18 +18,19 @@ Create a lifecycle with phases Dev -> QA -> Prod. Configure QA and Prod phase ap
 
 Create a deployment process with these steps:
 
-1. **Checkout release source** — add a Run a Script step that checks out the exact `Git.Commit` passed by TeamCity. For this public repository, the step can use:
+1. **Checkout, deploy and smoke test** — use one Run a Script step so the checkout directory remains available to the deployment script. Map the Octopus variables to the environment variables listed below, then run:
    ```bash
    set -euo pipefail
    : "${GIT_COMMIT:?Map Octopus variable Git.Commit to GIT_COMMIT}"
    workdir="$(mktemp -d)"
+   trap 'rm -rf "$workdir"' EXIT
    git clone --filter=blob:none --no-checkout https://github.com/rahulsharma582/NextOps-TeamCity-3Tier.git "$workdir"
    git -C "$workdir" fetch --depth 1 origin "$GIT_COMMIT"
    git -C "$workdir" checkout --detach "$GIT_COMMIT"
    cd "$workdir"
+   bash deployment/octopus/scripts/deploy-target.sh
    ```
-2. **Deploy application and smoke test** — map the Octopus variables to the environment variables listed below, then run `bash deployment/octopus/scripts/deploy-target.sh`. The dispatcher selects `deploy-vm.sh`, `deploy-appservice.sh`, or `deploy-aks.sh` using `DEPLOY_TARGET`, then runs `smoke-test.sh`. The step fails on unsupported targets or failed health checks.
-
+   The dispatcher selects `deploy-vm.sh`, `deploy-appservice.sh`, or `deploy-aks.sh` using `DEPLOY_TARGET`, then runs `smoke-test.sh`. The step fails on unsupported targets or failed health checks.
 The TeamCity pipeline builds/pushes images and creates a release with the image references and exact Git.Commit SHA as prompted variables. `release-manifest.json` is also published as a build artifact for traceability; it is not currently uploaded as an Octopus package.
 
 Use Octopus variable sets scoped by environment for non-secret values. Store passwords, tokens and connection strings as sensitive variables or retrieve them from Azure Key Vault using an Octopus-supported Azure account/integration. Never place secrets in Git, TeamCity build logs, command-line arguments or release notes.

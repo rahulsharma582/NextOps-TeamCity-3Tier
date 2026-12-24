@@ -93,6 +93,12 @@ variable "app_service_sku" {
   type    = string
   default = "B1"
 }
+variable "aks_deployer_object_id" {
+  description = "Object ID of the Octopus Azure service principal used to deploy workloads to the private AKS cluster."
+  type        = string
+  default     = null
+  nullable    = true
+}
 variable "aks_node_count" {
   type    = number
   default = 2

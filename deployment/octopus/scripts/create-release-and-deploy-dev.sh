@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${OCTOPUS_URL:?Set OCTOPUS_URL}"
+: "${OCTOPUS_API_KEY:?Set OCTOPUS_API_KEY as a masked TeamCity secure parameter}"
+: "${OCTOPUS_SPACE:?Set OCTOPUS_SPACE}"
+: "${OCTOPUS_PROJECT:=NextOps-3Tier}"
+: "${OCTOPUS_ENVIRONMENT:=Dev}"
+: "${IMAGE_TAG:?Set immutable IMAGE_TAG}"
+: "${ACR_LOGIN_SERVER:?Set ACR_LOGIN_SERVER}"
+
+frontend="$ACR_LOGIN_SERVER/nextops-frontend:$IMAGE_TAG"
+backend="$ACR_LOGIN_SERVER/nextops-backend:$IMAGE_TAG"
+
+# Authenticate without printing the API key.
+octopus login --server "$OCTOPUS_URL" --api-key "$OCTOPUS_API_KEY" --no-prompt
+octopus release create --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \
+  --version "$IMAGE_TAG" --no-prompt
+octopus release deploy --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \
+  --version "$IMAGE_TAG" --environment "$OCTOPUS_ENVIRONMENT" \
+  --variable "Images.Frontend:$frontend" \
+  --variable "Images.Backend:$backend" --no-prompt
+octopus logout

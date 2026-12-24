@@ -57,10 +57,10 @@ Each environment root now declares its own AzureRM 4.x provider configuration. S
 ## Current implementation status
 
 - Application source, container definitions, local Compose stack and backend tests are committed.
-- TeamCity Kotlin DSL includes backend tests, frontend build, Terraform formatting/validation, Trivy source/IaC scanning and conditional ACR image publication + Octopus Dev release handoff.
-- Octopus scripts cover release creation, VM/App Service/AKS deployment and smoke testing. The Octopus server-side project, environments, lifecycle, worker pool, Azure account, variables and approvals must still be configured in your Octopus instance.
+- TeamCity Kotlin DSL includes backend tests, frontend build, Terraform formatting/validation, Trivy source/IaC scanning and conditional digest-pinned ACR publication + Octopus Dev release handoff. It still needs to be loaded and run on your TeamCity server with the documented agent tools and secure parameters.
+- Octopus scripts cover release creation, VM/App Service/AKS deployment and smoke testing. The Octopus server-side project, environments, lifecycle, worker pool, Azure account, variables, deployment process and approvals must still be configured in your Octopus instance; no live Octopus deployment has been executed.
 - Kubernetes manifests include namespace, Deployments, Services, resource requests/limits, probes, HPA and an Ingress template. Configure an ingress controller, DNS hostname and TLS secret before applying Ingress.
-- Terraform modules are wired into Dev/QA/Prod roots with a single deployment target selector, private PostgreSQL/Key Vault networking, scoped ACR push/pull role assignments, App Service VNet integration with a private backend endpoint, and private VM egress. Terraform has not yet been run against your subscription and no Azure resources have been created.
+- Terraform modules are wired into Dev/QA/Prod roots with a single deployment target selector, private PostgreSQL/Key Vault networking, scoped ACR push/pull role assignments, App Service VNet integration with a private backend endpoint, and private VM egress. Terraform validation has not yet run on a real TeamCity agent, Terraform has not been planned/applied against your subscription, and no Azure resources have been created.
 
 This is not yet a production-ready end-to-end platform. Do not apply infrastructure until environment wiring, security review, cost review and Terraform plan approval are complete.
 

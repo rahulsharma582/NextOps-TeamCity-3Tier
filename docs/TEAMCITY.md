@@ -26,7 +26,7 @@ Never echo secure parameters. Use least-privilege ACR push and Octopus permissio
 1. Backend tests (`pytest`).
 2. Frontend production build (`npm run build`).
 3. Terraform formatting and validation for each environment root.
-4. Trivy filesystem, secret, vulnerability and Terraform misconfiguration scans.
+4. Trivy filesystem, secret, Terraform misconfiguration and built-container image vulnerability scans.
 5. Container build/push using a scoped ACR push service principal; record immutable registry digests in the manifest and validate with `validate-release.sh`.
 6. Publish `artifacts/release-manifest.json` as a TeamCity artifact.
 7. Create an Octopus release using that exact build/tag and Git commit SHA. Deploy to Dev; Octopus lifecycle controls QA and Prod.

@@ -10,6 +10,8 @@ project {
 
 object ValidateAndTest : BuildType({
     name = "01 - Validate, Build and Octopus Dev Release"
+    buildNumberPattern = "1.0.%build.counter%"
+    artifactRules = "artifacts/**"
 
     vcs {
         root(DslContext.settingsRoot)

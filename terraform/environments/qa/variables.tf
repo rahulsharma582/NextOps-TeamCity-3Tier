@@ -31,6 +31,12 @@ variable "enable_data_services" {
   type        = bool
   default     = false
 }
+variable "vm_acr_puller_object_id" {
+  description = "Object ID of the Octopus service principal that authenticates to ACR when deploying to the private VM."
+  type        = string
+  default     = null
+  nullable    = true
+}
 variable "teamcity_acr_pusher_object_id" {
   description = "Object ID of the TeamCity agent managed identity or service principal that pushes images to ACR."
   type        = string

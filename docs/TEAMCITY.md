@@ -8,12 +8,12 @@ Octopus Deploy owns release creation, environment promotion, deployment executio
 
 ## Agent prerequisites
 
-Install Git, Python 3.12, Node 22, Terraform 1.6+, Docker Engine/Buildx, Trivy, Azure CLI and (for relevant checks) kubectl/Helm, jq and curl. Configure a TeamCity agent identity that can push only to the target ACR repositories. Prefer Azure workload identity/service principal federation where supported; do not store client secrets in source control.
+Install Git, Python 3.12, Node 22, Terraform 1.6+, Docker Engine/Buildx, Trivy, Azure CLI and (for relevant checks) kubectl/Helm, jq and curl. Configure a TeamCity agent identity and set its object ID as `teamcity_acr_pusher_object_id` in the selected Terraform environment; the root grants it `AcrPush` on that environment's ACR. Prefer the TeamCity VM's managed identity or workload identity/service principal federation; do not store client secrets in source control.
 
 ## Secure TeamCity parameters
 
 - `env.ACR_LOGIN_SERVER` — ACR login server (non-secret).
-- `env.IMAGE_TAG` — unique immutable tag, normally the TeamCity build number plus commit SHA.
+- `env.IMAGE_TAG` — unique release tag; the Kotlin DSL defaults to `1.0.<build-counter>`.
 - Azure identity — configure using the agent's managed identity or federated service connection.
 - `env.OCTOPUS_URL`, `env.OCTOPUS_API_KEY`, `env.OCTOPUS_SPACE`, `env.OCTOPUS_PROJECT` — only if enabling automatic Octopus release creation; API key must be a password/secure parameter.
 

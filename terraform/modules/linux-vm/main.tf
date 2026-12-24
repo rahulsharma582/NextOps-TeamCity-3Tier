@@ -61,7 +61,6 @@ resource "azurerm_linux_virtual_machine" "this" {
       - docker.io
       - docker-compose-v2
     runcmd:
-      - [ bash, -lc, "curl -sL https://aka.ms/InstallAzureCLIDeb | bash" ]
       - [ usermod, -aG, docker, ${var.admin_username} ]
       - [ systemctl, enable, --now, docker ]
       - [ mkdir, -p, /opt/nextops ]

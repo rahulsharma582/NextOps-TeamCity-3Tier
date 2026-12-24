@@ -137,7 +137,8 @@ module "frontend_appservice" {
   docker_image        = "nextops-frontend:bootstrap"
   container_port      = 8080
   acr_login_server    = module.acr[0].login_server
-  acr_id              = module.acr[0].id
+  acr_id                 = module.acr[0].id
+  integration_subnet_id = module.network.subnet_ids["appservice"]
   tags                = var.tags
 }
 
@@ -151,7 +152,8 @@ module "backend_appservice" {
   docker_image        = "nextops-backend:bootstrap"
   container_port      = 8000
   acr_login_server    = module.acr[0].login_server
-  acr_id              = module.acr[0].id
+  acr_id                 = module.acr[0].id
+  integration_subnet_id = module.network.subnet_ids["appservice"]
   tags                = var.tags
 }
 

@@ -36,11 +36,19 @@ variable "acr_name" {
   type        = string
   default     = null
   nullable    = true
+  validation {
+    condition     = var.acr_name == null || can(regex("^[A-Za-z0-9]{5,50}$", var.acr_name))
+    error_message = "acr_name must contain 5-50 alphanumeric characters."
+  }
 }
 variable "postgres_server_name" {
   type     = string
   default  = null
   nullable = true
+  validation {
+    condition     = var.postgres_server_name == null || can(regex("^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$", var.postgres_server_name))
+    error_message = "postgres_server_name must be 3-63 lowercase letters, numbers or hyphens and cannot start/end with a hyphen."
+  }
 }
 variable "postgres_admin_login" {
   type    = string
@@ -56,6 +64,10 @@ variable "key_vault_name" {
   type     = string
   default  = null
   nullable = true
+  validation {
+    condition     = var.key_vault_name == null || can(regex("^[A-Za-z0-9][A-Za-z0-9-]{1,22}[A-Za-z0-9]$", var.key_vault_name))
+    error_message = "key_vault_name must be 3-24 alphanumeric characters or hyphens and cannot start/end with a hyphen."
+  }
 }
 variable "vm_admin_ssh_public_key" {
   type      = string

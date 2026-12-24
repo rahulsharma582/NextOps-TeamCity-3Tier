@@ -210,7 +210,7 @@ module "frontend_appservice" {
   acr_login_server      = try(module.acr[0].login_server, "")
   acr_id                = try(module.acr[0].id, "")
   integration_subnet_id = module.network.subnet_ids["appservice"]
-  enable_private_endpoint = true
+  enable_private_endpoint = false
   private_endpoint_subnet_id = module.network.subnet_ids["private-endpoints"]
   private_dns_zone_id = try(azurerm_private_dns_zone.appservice[0].id, "")
   app_settings = {
@@ -249,7 +249,7 @@ module "backend_appservice" {
   acr_login_server      = try(module.acr[0].login_server, "")
   acr_id                = try(module.acr[0].id, "")
   integration_subnet_id = module.network.subnet_ids["appservice"]
-  enable_private_endpoint = false
+  enable_private_endpoint = true
   private_endpoint_subnet_id = module.network.subnet_ids["private-endpoints"]
   private_dns_zone_id = try(azurerm_private_dns_zone.appservice[0].id, "")
   app_settings = {

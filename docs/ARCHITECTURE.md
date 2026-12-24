@@ -13,7 +13,7 @@ React frontend → FastAPI backend → PostgreSQL.
 
 Each environment root supports one selected compute target:
 
-- `vm`: private Ubuntu VM, Docker Compose frontend/backend/PostgreSQL, dedicated Octopus pull service principal for ACR access and NAT Gateway for outbound access. Octopus worker reaches the VM over private networking.
+- `vm`: private Ubuntu VM, Docker Compose frontend/backend/PostgreSQL (do not enable the separate managed data services in VM mode), dedicated Octopus pull service principal for ACR access and NAT Gateway for outbound access. Octopus worker reaches the VM over private networking.
 - `appservice`: separate Linux Web Apps for frontend and backend, managed identity ACR pull, regional VNet integration, a private backend Web App endpoint and private PostgreSQL Flexible Server.
 - `aks`: private AKS API endpoint, Azure RBAC/workload identity, ACR pull via kubelet identity, Kubernetes Deployments/Services/HPA and private PostgreSQL Flexible Server.
 

@@ -1,14 +1,40 @@
-variable "name" { type = string }
-variable "resource_group_name" { type = string }
-variable "location" { type = string }
-variable "sku_name" { type = string default = "B1" }
-variable "docker_image" { type = string }
-variable "container_port" { type = number default = 8000 }
-variable "acr_login_server" { type = string }
-variable "acr_id" { type = string }
-variable "integration_subnet_id" { type = string }
-variable "app_settings" { type = map(string) default = {} }
-variable "tags" { type = map(string) default = {} }
+variable "name" {
+  type = string
+}
+variable "resource_group_name" {
+  type = string
+}
+variable "location" {
+  type = string
+}
+variable "sku_name" {
+  type    = string
+  default = "B1"
+}
+variable "docker_image" {
+  type = string
+}
+variable "container_port" {
+  type    = number
+  default = 8000
+}
+variable "acr_login_server" {
+  type = string
+}
+variable "acr_id" {
+  type = string
+}
+variable "integration_subnet_id" {
+  type = string
+}
+variable "app_settings" {
+  type    = map(string)
+  default = {}
+}
+variable "tags" {
+  type    = map(string)
+  default = {}
+}
 
 resource "azurerm_service_plan" "this" {
   name                = "${var.name}-plan"
@@ -20,11 +46,11 @@ resource "azurerm_service_plan" "this" {
 }
 
 resource "azurerm_linux_web_app" "this" {
-  name                = var.name
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  service_plan_id     = azurerm_service_plan.this.id
-  https_only          = true
+  name                      = var.name
+  resource_group_name       = var.resource_group_name
+  location                  = var.location
+  service_plan_id           = azurerm_service_plan.this.id
+  https_only                = true
   virtual_network_subnet_id = var.integration_subnet_id
 
   identity {
@@ -32,8 +58,9 @@ resource "azurerm_linux_web_app" "this" {
   }
 
   site_config {
-    always_on = !contains(["F1", "D1", "FREE", "SHARED"], upper(var.sku_name))
+    always_on                              = !contains(["F1", "D1", "FREE", "SHARED"], upper(var.sku_name))
     container_registry_use_managed_identity = true
+
     application_stack {
       docker_image_name   = var.docker_image
       docker_registry_url = "https://${var.acr_login_server}"
@@ -41,9 +68,9 @@ resource "azurerm_linux_web_app" "this" {
   }
 
   app_settings = merge({
-    WEBSITES_PORT                         = tostring(var.container_port)
-    WEBSITES_ENABLE_APP_SERVICE_STORAGE   = "false"
-    DOCKER_REGISTRY_SERVER_URL            = "https://${var.acr_login_server}"
+    WEBSITES_PORT                       = tostring(var.container_port)
+    WEBSITES_ENABLE_APP_SERVICE_STORAGE = "false"
+    DOCKER_REGISTRY_SERVER_URL          = "https://${var.acr_login_server}"
   }, var.app_settings)
 
   tags = var.tags
@@ -58,6 +85,7 @@ resource "azurerm_role_assignment" "acr_pull" {
 output "default_hostname" {
   value = azurerm_linux_web_app.this.default_hostname
 }
+
 output "principal_id" {
   value = azurerm_linux_web_app.this.identity[0].principal_id
 }

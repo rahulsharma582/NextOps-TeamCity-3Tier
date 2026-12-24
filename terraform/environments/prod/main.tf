@@ -283,6 +283,7 @@ module "aks" {
   resource_group_name        = module.rg.name
   location                   = var.location
   dns_prefix                 = "${var.project}-prod"
+  tenant_id                 = data.azurerm_client_config.current.tenant_id
   subnet_id                  = module.network.subnet_ids["app"]
   log_analytics_workspace_id = module.monitoring.workspace_id
   node_count                 = var.aks_node_count

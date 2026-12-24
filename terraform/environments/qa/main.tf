@@ -1,6 +1,24 @@
 data "azurerm_client_config" "current" {}
 
-resource "terraform_data" "configuration_guard" {\n  input = var.deployment_target\n  lifecycle {\n    precondition {\n      condition = var.deployment_target == "none" || (var.enable_data_services && var.acr_name != null && var.acr_name != "")\n      error_message = "A compute deployment requires enable_data_services=true and a globally unique acr_name."\n    }\n    precondition {\n      condition = !var.enable_data_services || (var.postgres_server_name != null && var.postgres_server_name != "" && var.postgres_admin_password != null && var.key_vault_name != null && var.key_vault_name != "")\n      error_message = "Data services require postgres_server_name, postgres_admin_password and key_vault_name."\n    }\n    precondition {\n      condition = var.deployment_target != "vm" || (var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != "")\n      error_message = "VM deployment requires vm_admin_ssh_public_key."\n    }\n  }\n}\n\nlocals {
+resource "terraform_data" "configuration_guard" {
+  input = var.deployment_target
+  lifecycle {
+    precondition {
+      condition = var.deployment_target == "none" || (var.enable_data_services && var.acr_name != null && var.acr_name != "")
+      error_message = "A compute deployment requires enable_data_services=true and a globally unique acr_name."
+    }
+    precondition {
+      condition = !var.enable_data_services || (var.postgres_server_name != null && var.postgres_server_name != "" && var.postgres_admin_password != null && var.key_vault_name != null && var.key_vault_name != "")
+      error_message = "Data services require postgres_server_name, postgres_admin_password and key_vault_name."
+    }
+    precondition {
+      condition = var.deployment_target != "vm" || (var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != "")
+      error_message = "VM deployment requires vm_admin_ssh_public_key."
+    }
+  }
+}
+
+locals {
   common_name     = "${var.project}-qa"
   create_compute  = var.deployment_target != "none"
   create_database = var.enable_data_services
@@ -127,7 +145,7 @@ resource "azurerm_role_assignment" "vm_acr_pull" {
 }
 
 module "backend_appservice" {
-  count               = var.deployment_target == "appservice" ? 1 : 0
+  count               = var.deployment_target == "appservice" && var.enable_data_services ? 1 : 0
   source              = "../../modules/app-service"
   name                = "${local.common_name}-backend"
   resource_group_name = module.rg.name
@@ -146,7 +164,7 @@ module "backend_appservice" {
 }
 
 module "frontend_appservice" {
-  count               = var.deployment_target == "appservice" ? 1 : 0
+  count               = var.deployment_target == "appservice" && var.enable_data_services ? 1 : 0
   source              = "../../modules/app-service"
   name                = "${local.common_name}-frontend"
   resource_group_name = module.rg.name

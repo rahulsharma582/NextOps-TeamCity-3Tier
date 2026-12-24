@@ -61,7 +61,7 @@ TeamCity should call the Octopus CLI after successful image publication:
 
 - Publish the `artifacts/release-manifest.json` TeamCity artifact for traceability.
 - Create a release for `NextOps-3Tier` using the TeamCity build number as release version.
-- Pass `Images.Frontend` and `Images.Backend` as prompted variables and deploy to `Dev` first.
+- Pass `Images.Frontend`, `Images.Backend` and `Git.Commit` as prompted variables and deploy to `Dev` first.
 - Let the Octopus lifecycle control progression to QA and Prod.
 
 Keep the Octopus API key in TeamCity secure parameters (for example `env.OCTOPUS_API_KEY`) and the server URL in a normal parameter. Do not echo either value. Use a dedicated Octopus service account with least privilege.

@@ -12,8 +12,8 @@ resource "terraform_data" "configuration_guard" {
       error_message = "Data services require postgres_server_name, postgres_admin_password and key_vault_name."
     }
     precondition {
-      condition = var.deployment_target != "vm" || (nonsensitive(var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != ""))
-      error_message = "VM deployment requires vm_admin_ssh_public_key."
+      condition = var.deployment_target != "vm" || (nonsensitive(var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != "") && var.vm_acr_puller_object_id != null && var.vm_acr_puller_object_id != "")
+      error_message = "VM deployment requires vm_admin_ssh_public_key and vm_acr_puller_object_id."
     }
     precondition {
       condition = var.deployment_target != "aks" || (var.aks_deployer_object_id != null && var.aks_deployer_object_id != "")
@@ -192,7 +192,7 @@ resource "azurerm_role_assignment" "vm_acr_pull" {
   count                = var.deployment_target == "vm" ? 1 : 0
   scope                = try(try(module.acr[0].id, ""), null)
   role_definition_name = "AcrPull"
-  principal_id         = try(module.linux_vm[0].principal_id, null)
+  principal_id         = var.vm_acr_puller_object_id
   principal_type = "ServicePrincipal"
   skip_service_principal_aad_check = true
 }

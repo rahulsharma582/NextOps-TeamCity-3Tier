@@ -16,7 +16,7 @@ Install Git, Python 3.12, Node 22, Terraform 1.6+, Docker Engine/Buildx, Trivy, 
 - `env.ACR_USERNAME` — ACR push service principal client ID (non-secret).
 - `env.ACR_PASSWORD` — ACR push service principal client secret (secure parameter).
 - `env.IMAGE_TAG` — unique release tag; the Kotlin DSL defaults to `1.0.<build-counter>`.
-- Azure identity — configure using the agent's managed identity or federated service connection.
+- Azure identity — optional for diagnostics/plan operations; Terraform validate does not create Azure resources. ACR image push uses the dedicated service principal above.
 - `env.OCTOPUS_URL`, `env.OCTOPUS_API_KEY`, `env.OCTOPUS_SPACE`, `env.OCTOPUS_PROJECT` — only if enabling automatic Octopus release creation; API key must be a password/secure parameter.
 
 Never echo secure parameters. Use least-privilege ACR push and Octopus permissions.
@@ -27,8 +27,8 @@ Never echo secure parameters. Use least-privilege ACR push and Octopus permissio
 2. Frontend production build (`npm run build`).
 3. Terraform formatting and validation for each environment root.
 4. Trivy filesystem, secret, vulnerability and Terraform misconfiguration scans.
-5. Container build/push and ACR tag locking using `deployment/octopus/scripts/build-and-push-images.sh`; validate the manifest with `validate-release.sh`.
+5. Container build/push using a scoped ACR push service principal; record immutable registry digests in the manifest and validate with `validate-release.sh`.
 6. Publish `artifacts/release-manifest.json` as a TeamCity artifact.
 7. Create an Octopus release using that exact build/tag and Git commit SHA. Deploy to Dev; Octopus lifecycle controls QA and Prod.
 
-The Kotlin DSL runs backend tests, frontend build, Terraform formatting/validation and Trivy scans, then (when configured) builds/pushes digest-pinned images and invokes the Octopus CLI to create a release and deploy Dev. Configure `ACR_LOGIN_SERVER`, `ACR_USERNAME`, secure `ACR_PASSWORD`, an immutable SemVer `IMAGE_TAG` (the DSL defaults to `1.0.<build-counter>`), `OCTOPUS_URL`, secure `OCTOPUS_API_KEY` and `OCTOPUS_SPACE` in TeamCity. The Octopus project deployment process must define prompted variables `Images.Frontend` and `Images.Backend` and perform the target-specific deployment. QA and Prod promotions remain controlled by the Octopus lifecycle and approvals.
+The Kotlin DSL runs backend tests, frontend build, Terraform formatting/validation and Trivy scans, then (when configured) builds/pushes digest-pinned images and invokes the Octopus CLI to create a release and deploy Dev. Configure `ACR_LOGIN_SERVER`, `ACR_USERNAME`, secure `ACR_PASSWORD`, an immutable SemVer `IMAGE_TAG` (the DSL defaults to `1.0.<build-counter>`), `OCTOPUS_URL`, secure `OCTOPUS_API_KEY` and `OCTOPUS_SPACE` in TeamCity. The Octopus project deployment process must define prompted variables `Images.Frontend`, `Images.Backend` and `Git.Commit` and perform the target-specific deployment. QA and Prod promotions remain controlled by the Octopus lifecycle and approvals.

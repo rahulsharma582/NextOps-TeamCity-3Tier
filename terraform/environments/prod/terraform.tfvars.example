@@ -1,4 +1,17 @@
 location = "Central India"
 address_space = ["10.42.0.0/16"]
-subnets = { app = { address_prefixes = ["10.42.1.0/24"] }, data = { address_prefixes = ["10.42.2.0/24"] } }
+subnets = {
+  app = { address_prefixes = ["10.42.1.0/24"] }
+  data = { address_prefixes = ["10.42.2.0/24"] }
+  postgres = { address_prefixes = ["10.42.3.0/24"], delegation = { name = "postgres-flexible-delegation", service_delegation_name = "Microsoft.DBforPostgreSQL/flexibleServers" } }
+  private-endpoints = { address_prefixes = ["10.42.4.0/24"] }
+}
 tags = { project = "NextOps", environment = "prod", managed_by = "Terraform" }
+deployment_target = "none"
+enable_data_services = false
+# Set unique resource names and sensitive values only after cost/security approval.
+# acr_name = "globallyuniqueacrname"
+# postgres_server_name = "globallyunique-pg-name"
+# postgres_admin_password = "use-a-secure-secret-source"
+# key_vault_name = "globallyunique-kv-name"
+# vm_admin_ssh_public_key = "ssh-ed25519 AAAA..."

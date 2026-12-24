@@ -10,7 +10,7 @@ The three independent environment roots (`dev`, `qa`, `prod`) wire the shared in
 | `acr` | When `deployment_target` is not `none` | Basic ACR, admin account disabled |
 | `postgres-flexible` | When `enable_data_services=true` | Private Flexible Server, delegated subnet and private DNS |
 | `key-vault` | When `enable_data_services=true` | RBAC, public access disabled, private endpoint and private DNS |
-| `linux-vm` | `deployment_target=vm` | Private Ubuntu VM, SSH key only, system identity, Docker/Compose/Azure CLI bootstrap |
+| `linux-vm` | `deployment_target=vm` | Private Ubuntu VM, SSH key only, Docker/Compose bootstrap, outbound NAT |
 | `app-service` | `deployment_target=appservice` | Frontend and backend Linux Web Apps, managed identity ACR pull, VNet integration |
 | `aks` | `deployment_target=aks` | Managed identity, Azure RBAC, OIDC/workload identity, Azure CNI overlay, Log Analytics |
 
@@ -33,7 +33,7 @@ The subnet map includes:
 - `private-endpoints` for private endpoint NICs.
 - `appservice` delegated to `Microsoft.Web/serverFarms` for regional App Service VNet integration.
 
-The PostgreSQL private DNS zone is linked to the environment VNet. Key Vault uses `privatelink.vaultcore.azure.net` with a private endpoint and VNet link. ACR is Basic with public registry access and admin authentication disabled; the TeamCity identity receives `AcrPush`, while VM/App Service/AKS managed identities receive `AcrPull`. Set `teamcity_acr_pusher_object_id` for every compute target. App Service also requires `appservice_deployer_object_id` (Website Contributor); private AKS requires `aks_deployer_object_id` (Cluster User and AKS RBAC Admin) for the Octopus Azure service principal.
+The PostgreSQL private DNS zone is linked to the environment VNet. Key Vault uses `privatelink.vaultcore.azure.net` with a private endpoint and VNet link. ACR is Basic with public registry access and admin authentication disabled; the TeamCity service principal receives `AcrPush`; the VM's Octopus pull service principal receives `AcrPull`; App Service and AKS managed identities receive `AcrPull`. Set `teamcity_acr_pusher_object_id` for every compute target and `vm_acr_puller_object_id` for VM mode. App Service also requires `appservice_deployer_object_id` (Website Contributor); private AKS requires `aks_deployer_object_id` (Cluster User and AKS RBAC Admin) for the Octopus Azure service principal.
 
 ## State and secrets
 

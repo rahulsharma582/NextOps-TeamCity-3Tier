@@ -31,6 +31,12 @@ variable "enable_data_services" {
   type        = bool
   default     = false
 }
+variable "octopus_worker_subnet_cidr" {
+  description = "Private CIDR of the Octopus worker allowed to SSH to the VM (for example 10.40.10.0/24 or one worker IP /32)."
+  type        = string
+  default     = null
+  nullable    = true
+}
 variable "vm_acr_puller_object_id" {
   description = "Object ID of the Octopus service principal that authenticates to ACR when deploying to the private VM."
   type        = string

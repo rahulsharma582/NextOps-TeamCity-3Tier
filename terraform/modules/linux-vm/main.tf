@@ -2,6 +2,10 @@ variable "name" { type = string }
 variable "resource_group_name" { type = string }
 variable "location" { type = string }
 variable "subnet_id" { type = string }
+variable "octopus_worker_subnet_cidr" {
+  description = "Private source CIDR allowed to SSH to the VM; use the Octopus worker subnet or a single worker IP /32."
+  type        = string
+}
 variable "admin_username" {
   type    = string
   default = "azureuser"
@@ -24,6 +28,20 @@ resource "azurerm_network_security_group" "this" {
   location            = var.location
   resource_group_name = var.resource_group_name
   tags                = var.tags
+}
+
+resource "azurerm_network_security_rule" "octopus_ssh" {
+  name                        = "Allow-Octopus-Worker-SSH"
+  priority                    = 100
+  direction                   = "Inbound"
+  access                      = "Allow"
+  protocol                    = "Tcp"
+  source_port_range           = "*"
+  destination_port_range      = "22"
+  source_address_prefix       = var.octopus_worker_subnet_cidr
+  destination_address_prefix  = "*"
+  resource_group_name         = var.resource_group_name
+  network_security_group_name = azurerm_network_security_group.this.name
 }
 
 resource "azurerm_network_interface" "this" {

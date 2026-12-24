@@ -2,13 +2,13 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
-    env_file: .env
+    env_file: db.env
     volumes: [pgdata:/var/lib/postgresql/data]
     networks: [private]
   backend:
     image: ${BACKEND_IMAGE}
     restart: unless-stopped
-    env_file: .env
+    env_file: backend.env
     depends_on: [db]
     networks: [private, edge]
   frontend:

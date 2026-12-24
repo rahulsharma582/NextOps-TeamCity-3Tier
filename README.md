@@ -47,7 +47,7 @@ Each environment is an independent Terraform root. Configure a remote state back
 cd terraform/environments/dev
 cp terraform.tfvars.example terraform.tfvars
 terraform init
-terraform fmt -recursive
+terraform fmt -recursive ../..
 terraform validate
 terraform plan
 ```

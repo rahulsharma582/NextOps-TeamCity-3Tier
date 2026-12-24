@@ -19,8 +19,10 @@ enable_data_services = false
 # Set unique resource names and sensitive values only after cost/security approval.
 # app_service_name_prefix = "globallyuniqueapp-prefix"
 # acr_name = "globallyuniqueacrname"
+# teamcity_acr_pusher_object_id = "TeamCity-agent-managed-identity-object-id"
+# appservice_deployer_object_id = "Octopus-App-Service-deployer-object-id"
 # postgres_server_name = "globallyunique-pg-name"
 # postgres_admin_password = "use-a-secure-secret-source"
 # key_vault_name = "globallyunique-kv-name"
 # vm_admin_ssh_public_key = "ssh-ed25519 AAAA..."
-# aks_deployer_object_id = "Octopus-service-principal-object-id"
+# aks_deployer_object_id = "Octopus-AKS-deployer-object-id"

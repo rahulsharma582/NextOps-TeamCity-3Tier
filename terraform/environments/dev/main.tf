@@ -181,7 +181,7 @@ resource "azurerm_role_assignment" "vm_acr_pull" {
 module "frontend_appservice" {
   count                 = var.deployment_target == "appservice" && var.enable_data_services ? 1 : 0
   source                = "../../modules/app-service"
-  name                  = "${local.common_name}-frontend"
+  name                  = "${local.app_service_prefix}-frontend"
   resource_group_name   = module.rg.name
   location              = var.location
   sku_name              = var.app_service_sku
@@ -200,7 +200,7 @@ module "frontend_appservice" {
 module "backend_appservice" {
   count                 = var.deployment_target == "appservice" && var.enable_data_services ? 1 : 0
   source                = "../../modules/app-service"
-  name                  = "${local.common_name}-backend"
+  name                  = "${local.app_service_prefix}-backend"
   resource_group_name   = module.rg.name
   location              = var.location
   sku_name              = var.app_service_sku

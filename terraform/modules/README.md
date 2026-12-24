@@ -11,7 +11,7 @@ The three independent environment roots (`dev`, `qa`, `prod`) wire the shared in
 | `postgres-flexible` | When `enable_data_services=true` | Private Flexible Server, delegated subnet and private DNS |
 | `key-vault` | When `enable_data_services=true` | RBAC, public access disabled, private endpoint and private DNS |
 | `linux-vm` | `deployment_target=vm` | Private Ubuntu VM, SSH key only, Docker/Compose bootstrap, outbound NAT |
-| `app-service` | `deployment_target=appservice` | Frontend and backend Linux Web Apps, managed identity ACR pull, VNet integration |
+| `app-service` | `deployment_target=appservice` | Frontend and backend Linux Web Apps, backend private endpoint/DNS, managed identity ACR pull, VNet integration |
 | `aks` | `deployment_target=aks` | Managed identity, Azure RBAC, OIDC/workload identity, Azure CNI overlay, Log Analytics |
 
 ## Environment selection

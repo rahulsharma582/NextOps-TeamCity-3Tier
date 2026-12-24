@@ -33,7 +33,7 @@ The subnet map includes:
 - `private-endpoints` for private endpoint NICs.
 - `appservice` delegated to `Microsoft.Web/serverFarms` for regional App Service VNet integration.
 
-The PostgreSQL private DNS zone is linked to the environment VNet. Key Vault uses `privatelink.vaultcore.azure.net` with a private endpoint and VNet link. ACR is Basic with public registry access and admin authentication disabled; managed identities receive `AcrPull`.
+The PostgreSQL private DNS zone is linked to the environment VNet. Key Vault uses `privatelink.vaultcore.azure.net` with a private endpoint and VNet link. ACR is Basic with public registry access and admin authentication disabled; the TeamCity identity receives `AcrPush`, while VM/App Service/AKS managed identities receive `AcrPull`. Set `teamcity_acr_pusher_object_id` for every compute target. App Service also requires `appservice_deployer_object_id` (Website Contributor); private AKS requires `aks_deployer_object_id` (Cluster User and AKS RBAC Admin) for the Octopus Azure service principal.
 
 ## State and secrets
 

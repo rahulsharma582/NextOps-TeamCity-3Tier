@@ -53,7 +53,7 @@ Keep the Octopus API key in TeamCity secure parameters (for example `env.OCTOPUS
 
 ## Worker connectivity
 
-Use an Octopus worker that can reach the target private network. For VM deployments, the worker must reach the VM private IP over the VNet/peering/VPN and have its host key preloaded; SSH uses a dedicated deployment identity. The VM's system-assigned identity pulls from ACR. For AKS, the cluster API endpoint is private: use an Octopus worker in the VNet or connected network, authenticate with the Azure service principal whose object ID is set as `aks_deployer_object_id`, and use short-lived cluster credentials. For App Service, use Azure Resource Manager authentication. Avoid exposing SSH, Kubernetes API or database ports publicly.
+Use an Octopus worker that can reach the target private network. For VM deployments, the worker must reach the VM private IP over the VNet/peering/VPN and have its host key preloaded; SSH uses a dedicated deployment identity. The VM's system-assigned identity pulls from ACR. For AKS, the cluster API endpoint is private: use an Octopus worker in the VNet or connected network, authenticate with the Azure service principal whose object ID is set as `aks_deployer_object_id`, and use short-lived cluster credentials. For App Service, use Azure Resource Manager authentication; set the service principal object ID as `appservice_deployer_object_id` so Terraform grants Website Contributor on both Web Apps. Avoid exposing SSH, Kubernetes API or database ports publicly.
 
 ## Important
 

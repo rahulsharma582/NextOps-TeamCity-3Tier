@@ -4,12 +4,19 @@ services:
     restart: unless-stopped
     env_file: db.env
     volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
     networks: [private]
   backend:
     image: ${BACKEND_IMAGE}
     restart: unless-stopped
     env_file: backend.env
-    depends_on: [db]
+    depends_on:
+      db:
+        condition: service_healthy
     networks: [private, edge]
   frontend:
     image: ${FRONTEND_IMAGE}

@@ -47,7 +47,8 @@ Use Octopus variable sets scoped by environment for non-secret values. Store pas
 | `Images.Backend` | `BACKEND_IMAGE` | Full immutable backend image reference |
 | `Git.Commit` | `GIT_COMMIT` | Exact source commit SHA for this release |
 | `Azure.ResourceGroup` | `AZURE_RESOURCE_GROUP` / `AKS_RESOURCE_GROUP` | Target environment resource group |
-| `VM.Host` | `VM_HOST` | VM private DNS/IP reachable by Octopus worker |\n| `VM.WorkerSubnetCidr` | Terraform `octopus_worker_subnet_cidr` | Private Octopus worker CIDR allowed through VM NSG on TCP/22 |
+| `VM.Host` | `VM_HOST` | VM private DNS/IP reachable by Octopus worker |
+| `VM.WorkerSubnetCidr` | Terraform `octopus_worker_subnet_cidr` | Private Octopus worker CIDR allowed through VM NSG on TCP/22 |
 | `VM.User` | `VM_USER` | SSH user; defaults to `azureuser` |
 | `VM.PostgresPassword` | `POSTGRES_PASSWORD` | Sensitive local PostgreSQL password for VM Compose |
 | `AppService.FrontendName` | `FRONTEND_APP_NAME` | Frontend Web App name |

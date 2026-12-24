@@ -1,13 +1,22 @@
+data "azurerm_client_config" "current" {}
+
+locals {
+  environment = "dev"
+  create_compute = var.deployment_target != "none"
+  create_database = var.enable_data_services
+  common_name = "${var.project}-dev"
+}
+
 module "rg" {
   source   = "../../modules/resource-group"
-  name     = "${var.project}-dev-rg"
+  name     = "${local.common_name}-rg"
   location = var.location
   tags     = var.tags
 }
 
 module "network" {
   source              = "../../modules/network"
-  name                = "${var.project}-dev-vnet"
+  name                = "${local.common_name}-vnet"
   location            = var.location
   resource_group_name = module.rg.name
   address_space       = var.address_space
@@ -17,8 +26,152 @@ module "network" {
 
 module "monitoring" {
   source              = "../../modules/monitoring"
-  name                = "${var.project}-dev-law"
+  name                = "${local.common_name}-law"
   location            = var.location
   resource_group_name = module.rg.name
   tags                = var.tags
+}
+
+resource "azurerm_private_dns_zone" "postgres" {
+  count               = local.create_database ? 1 : 0
+  name                = "private.postgres.database.azure.com"
+  resource_group_name = module.rg.name
+  tags                = var.tags
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "postgres" {
+  count                 = local.create_database ? 1 : 0
+  name                  = "${local.common_name}-postgres-dns-link"
+  resource_group_name   = module.rg.name
+  private_dns_zone_name = azurerm_private_dns_zone.postgres[0].name
+  virtual_network_id    = module.network.vnet_id
+  registration_enabled  = false
+  tags                  = var.tags
+}
+
+resource "azurerm_private_dns_zone" "key_vault" {
+  count               = local.create_database ? 1 : 0
+  name                = "privatelink.vaultcore.azure.net"
+  resource_group_name = module.rg.name
+  tags                = var.tags
+}
+
+resource "azurerm_private_dns_zone_virtual_network_link" "key_vault" {
+  count                 = local.create_database ? 1 : 0
+  name                  = "${local.common_name}-kv-dns-link"
+  resource_group_name   = module.rg.name
+  private_dns_zone_name = azurerm_private_dns_zone.key_vault[0].name
+  virtual_network_id    = module.network.vnet_id
+  registration_enabled  = false
+  tags                  = var.tags
+}
+
+module "acr" {
+  count               = local.create_compute ? 1 : 0
+  source              = "../../modules/acr"
+  name                = var.acr_name
+  resource_group_name = module.rg.name
+  location            = var.location
+  sku                 = "Basic"
+  admin_enabled       = false
+  tags                = var.tags
+}
+
+module "postgres" {
+  count               = local.create_database ? 1 : 0
+  source              = "../../modules/postgres-flexible"
+  name                = var.postgres_server_name
+  resource_group_name = module.rg.name
+  location            = var.location
+  administrator_login = var.postgres_admin_login
+  administrator_password = var.postgres_admin_password
+  delegated_subnet_id = module.network.subnet_ids["postgres"]
+  private_dns_zone_id = azurerm_private_dns_zone.postgres[0].id
+  sku_name            = "B_Standard_B1ms"
+  storage_mb          = 32768
+  backup_retention_days = 7
+  tags                = var.tags
+  depends_on          = [azurerm_private_dns_zone_virtual_network_link.postgres]
+}
+
+module "key_vault" {
+  count                    = local.create_database ? 1 : 0
+  source                   = "../../modules/key-vault"
+  name                     = var.key_vault_name
+  resource_group_name      = module.rg.name
+  location                 = var.location
+  tenant_id                = data.azurerm_client_config.current.tenant_id
+  private_endpoint_subnet_id = module.network.subnet_ids["private-endpoints"]
+  private_dns_zone_id      = azurerm_private_dns_zone.key_vault[0].id
+  tags                     = var.tags
+  depends_on               = [azurerm_private_dns_zone_virtual_network_link.key_vault]
+}
+
+module "linux_vm" {
+  count               = var.deployment_target == "vm" ? 1 : 0
+  source              = "../../modules/linux-vm"
+  name                = "${local.common_name}-app-vm"
+  resource_group_name = module.rg.name
+  location            = var.location
+  subnet_id           = module.network.subnet_ids["app"]
+  admin_username      = "azureuser"
+  admin_ssh_public_key = var.vm_admin_ssh_public_key
+  vm_size             = var.vm_size
+  tags                = var.tags
+}
+
+resource "azurerm_role_assignment" "vm_acr_pull" {
+  count                = var.deployment_target == "vm" ? 1 : 0
+  scope                = module.acr[0].id
+  role_definition_name = "AcrPull"
+  principal_id         = module.linux_vm[0].principal_id
+}
+
+module "frontend_appservice" {
+  count               = var.deployment_target == "appservice" ? 1 : 0
+  source              = "../../modules/app-service"
+  name                = "${local.common_name}-frontend"
+  resource_group_name = module.rg.name
+  location            = var.location
+  sku_name            = var.app_service_sku
+  docker_image        = "nextops-frontend:bootstrap"
+  container_port      = 8080
+  acr_login_server    = module.acr[0].login_server
+  acr_id              = module.acr[0].id
+  tags                = var.tags
+}
+
+module "backend_appservice" {
+  count               = var.deployment_target == "appservice" ? 1 : 0
+  source              = "../../modules/app-service"
+  name                = "${local.common_name}-backend"
+  resource_group_name = module.rg.name
+  location            = var.location
+  sku_name            = var.app_service_sku
+  docker_image        = "nextops-backend:bootstrap"
+  container_port      = 8000
+  acr_login_server    = module.acr[0].login_server
+  acr_id              = module.acr[0].id
+  tags                = var.tags
+}
+
+module "aks" {
+  count                    = var.deployment_target == "aks" ? 1 : 0
+  source                   = "../../modules/aks"
+  name                     = "${local.common_name}-aks"
+  resource_group_name      = module.rg.name
+  location                 = var.location
+  dns_prefix               = "${var.project}-dev"
+  subnet_id                = module.network.subnet_ids["app"]
+  log_analytics_workspace_id = module.monitoring.workspace_id
+  node_count               = var.aks_node_count
+  node_vm_size             = var.aks_node_vm_size
+  tags                     = var.tags
+}
+
+resource "azurerm_role_assignment" "aks_acr_pull" {
+  count                = var.deployment_target == "aks" ? 1 : 0
+  scope                = module.acr[0].id
+  role_definition_name = "AcrPull"
+  principal_id         = module.aks[0].kubelet_identity_object_id
 }

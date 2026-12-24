@@ -52,7 +52,7 @@ terraform validate
 terraform plan
 ```
 
-The current environment roots instantiate only Resource Group, VNet/subnets and Log Analytics. Reusable child modules for ACR, Key Vault, PostgreSQL Flexible Server, Linux VM, App Service and AKS are present under `terraform/modules`, but they still need environment-specific wiring and a reviewed deployment-mode configuration before those services are provisioned. See `terraform/modules/README.md`.
+Each environment root now declares its own AzureRM 4.x provider configuration. Set `ARM_SUBSCRIPTION_ID` in the shell/TeamCity environment and authenticate with Azure CLI or workload identity before running a plan. The roots currently instantiate Resource Group, VNet/subnets and Log Analytics. Reusable child modules for ACR, Key Vault, PostgreSQL Flexible Server, Linux VM, App Service and AKS are present under `terraform/modules`, but they still need environment-specific wiring and a reviewed deployment-mode configuration before those services are provisioned. See `terraform/modules/README.md`.
 
 ## Current implementation status
 

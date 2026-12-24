@@ -4,8 +4,8 @@ resource "terraform_data" "configuration_guard" {
   input = var.deployment_target
   lifecycle {
     precondition {
-      condition = var.deployment_target == "none" || (var.acr_name != null && var.acr_name != "" && (var.deployment_target == "vm" || var.enable_data_services))
-      error_message = "A compute deployment requires a globally unique acr_name; App Service and AKS also require enable_data_services=true."
+      condition = var.deployment_target == "none" || (var.acr_name != null && var.acr_name != "" && var.teamcity_acr_pusher_object_id != null && var.teamcity_acr_pusher_object_id != "" && (var.deployment_target == "vm" || var.enable_data_services))
+      error_message = "A compute target requires acr_name and teamcity_acr_pusher_object_id; App Service and AKS also require enable_data_services=true."
     }
     precondition {
       condition = !var.enable_data_services || (var.postgres_server_name != null && var.postgres_server_name != "" && var.postgres_admin_password != null && var.key_vault_name != null && var.key_vault_name != "")
@@ -18,6 +18,10 @@ resource "terraform_data" "configuration_guard" {
     precondition {
       condition = var.deployment_target != "aks" || (var.aks_deployer_object_id != null && var.aks_deployer_object_id != "")
       error_message = "AKS deployment requires aks_deployer_object_id for the Octopus service principal."
+    }
+    precondition {
+      condition = var.deployment_target != "appservice" || (var.appservice_deployer_object_id != null && var.appservice_deployer_object_id != "")
+      error_message = "App Service deployment requires appservice_deployer_object_id for the Octopus service principal."
     }
   }
 }
@@ -97,6 +101,13 @@ module "acr" {
   sku                 = "Basic"
   admin_enabled       = false
   tags                = var.tags
+}
+
+resource "azurerm_role_assignment" "teamcity_acr_push" {
+  count                = local.create_compute ? 1 : 0
+  scope                = try(module.acr[0].id, "")
+  role_definition_name = "AcrPush"
+  principal_id         = var.teamcity_acr_pusher_object_id
 }
 
 module "postgres" {

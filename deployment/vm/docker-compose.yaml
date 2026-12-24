@@ -6,13 +6,13 @@ services:
     volumes: [pgdata:/var/lib/postgresql/data]
     networks: [private]
   backend:
-    image: ${ACR_LOGIN_SERVER}/nextops-backend:${IMAGE_TAG}
+    image: ${BACKEND_IMAGE}
     restart: unless-stopped
     env_file: .env
     depends_on: [db]
     networks: [private, edge]
   frontend:
-    image: ${ACR_LOGIN_SERVER}/nextops-frontend:${IMAGE_TAG}
+    image: ${FRONTEND_IMAGE}
     restart: unless-stopped
     ports: ["80:80"]
     depends_on: [backend]

@@ -22,6 +22,7 @@ object ValidateAndTest : BuildType({
             name = "Backend tests"
             scriptContent = """
                 set -euo pipefail
+                bash -n deployment/octopus/scripts/*.sh
                 python -m pip install -r applications/backend/requirements.txt
                 cd applications/backend
                 python -m pytest -q

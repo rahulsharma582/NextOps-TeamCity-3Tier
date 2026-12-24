@@ -6,21 +6,45 @@ metadata:
 spec:
   replicas: 2
   selector:
-    matchLabels: {app: backend}
+    matchLabels:
+      app: backend
   template:
     metadata:
-      labels: {app: backend}
+      labels:
+        app: backend
     spec:
       containers:
-      - name: backend
-        image: REPLACE_WITH_ACR/nextops-backend:IMAGE_TAG
-        ports: [{containerPort: 8000}]
-        env:
-        - name: DATABASE_URL
-          valueFrom:
-            secretKeyRef: {name: nextops-db, key: database-url}
-        readinessProbe: {httpGet: {path: /ready, port: 8000}}
-        livenessProbe: {httpGet: {path: /health, port: 8000}}
+        - name: backend
+          image: REPLACE_WITH_ACR/nextops-backend:IMAGE_TAG
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: nextops-db
+                  key: database-url
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
 ---
 apiVersion: v1
 kind: Service
@@ -28,5 +52,10 @@ metadata:
   name: backend
   namespace: nextops
 spec:
-  selector: {app: backend}
-  ports: [{port: 8000, targetPort: 8000}]
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

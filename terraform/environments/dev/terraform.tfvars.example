@@ -1,4 +1,26 @@
 location = "Central India"
 address_space = ["10.40.0.0/16"]
-subnets = { app = { address_prefixes = ["10.40.1.0/24"] }, data = { address_prefixes = ["10.40.2.0/24"] } }
+subnets = {
+  app = { address_prefixes = ["10.40.1.0/24"] }
+  data = { address_prefixes = ["10.40.2.0/24"] }
+  postgres = {
+    address_prefixes = ["10.40.3.0/24"]
+    delegation = {
+      name = "postgres-flexible-delegation"
+      service_delegation_name = "Microsoft.DBforPostgreSQL/flexibleServers"
+    }
+  }
+  private-endpoints = { address_prefixes = ["10.40.4.0/24"] }
+}
 tags = { project = "NextOps", environment = "dev", managed_by = "Terraform" }
+
+# Keep cost-bearing services disabled until the environment is approved.
+deployment_target = "none" # none | vm | appservice | aks
+enable_data_services = false
+
+# Populate only when enabling the matching services; never commit real secrets.
+# acr_name = "globallyuniqueacrname"
+# postgres_server_name = "globallyunique-pg-name"
+# postgres_admin_password = "set-via-secure-tfvars-or-environment"
+# key_vault_name = "globallyunique-kv-name"
+# vm_admin_ssh_public_key = "ssh-ed25519 AAAA..."

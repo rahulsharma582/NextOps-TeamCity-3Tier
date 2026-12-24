@@ -18,10 +18,10 @@ Create a lifecycle with phases Dev -> QA -> Prod. Configure QA and Prod phase ap
 
 Create a deployment process with these steps:
 
-1. **Acquire release manifest** — consume the TeamCity artifact containing `release-manifest.json`.
-2. **Validate release** — fail unless both image references are fully qualified ACR references and use an immutable build tag or digest.
-3. **Deploy application** — select exactly one target type per Octopus project variable `Deploy.Target`: `vm`, `appservice`, or `aks`.
-4. **Smoke test** — call `/health` and `/ready` on the deployed API and fail the deployment on a non-2xx response.
+1. **Deploy application** — add a Run a Script step that selects one target using `Deploy.Target` and calls the matching script below. Pass `Images.Frontend` and `Images.Backend` as prompted/environment-scoped variables.
+2. **Smoke test** — call `deployment/octopus/scripts/smoke-test.sh` with `API_BASE_URL` set to the API endpoint; fail on any non-2xx response.
+
+The TeamCity pipeline currently builds/pushes images and creates a release with the image references as prompted variables. `release-manifest.json` is also published as a build artifact for traceability; it is not currently uploaded as an Octopus package.
 
 Use Octopus variable sets scoped by environment for non-secret values. Store passwords, tokens and connection strings as sensitive variables or retrieve them from Azure Key Vault using an Octopus-supported Azure account/integration. Never place secrets in Git, TeamCity build logs, command-line arguments or release notes.
 
@@ -45,9 +45,9 @@ Use Octopus variable sets scoped by environment for non-secret values. Store pas
 
 TeamCity should call the Octopus CLI after successful image publication:
 
-- Push the release manifest/package to the Octopus built-in feed.
+- Publish the `artifacts/release-manifest.json` TeamCity artifact for traceability.
 - Create a release for `NextOps-3Tier` using the TeamCity build number as release version.
-- Deploy to `Dev` first.
+- Pass `Images.Frontend` and `Images.Backend` as prompted variables and deploy to `Dev` first.
 - Let the Octopus lifecycle control progression to QA and Prod.
 
 Keep the Octopus API key in TeamCity secure parameters (for example `env.OCTOPUS_API_KEY`) and the server URL in a normal parameter. Do not echo either value. Use a dedicated Octopus service account with least privilege.
@@ -58,4 +58,6 @@ Use an Octopus worker that can reach the target private network. For VM deployme
 
 ## Important
 
-This repository contains the deployment handoff contract and starter scripts, not an already-connected Octopus instance. The Octopus project, environments, lifecycle, Azure account, worker pool, variable scopes and approvals must be configured in your Octopus server. No Azure or Octopus deployment is triggered by committing these files.
+Create the deployment process steps in Octopus and map the project variables to the script environment variables (for example `VM_HOST`, `VM_USER`, `AKS_RESOURCE_GROUP`, `AKS_CLUSTER_NAME`, `AZURE_RESOURCE_GROUP`, `FRONTEND_APP_NAME`, `BACKEND_APP_NAME`, `DATABASE_URL`, and `API_BASE_URL`). Mark `DATABASE_URL` and credentials sensitive. For AKS, apply `namespace.yaml`, `backend.yaml`, `frontend.yaml` and `hpa.yaml` through the provided script; configure an ingress controller and TLS secret separately. For VM, pre-provision `/opt/nextops/docker-compose.yaml` and its protected `.env` file. For App Service, grant the Web Apps' managed identities ACR pull permissions and configure app settings/database connectivity.
+
+This repository does not connect to your Octopus instance automatically. The Octopus project, environments, lifecycle, Azure account, worker pool, variable scopes, deployment process steps and approvals must be configured in your Octopus server. No Azure or Octopus deployment is triggered by committing these files.

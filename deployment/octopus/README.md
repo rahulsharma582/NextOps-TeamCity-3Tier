@@ -18,8 +18,7 @@ Create a lifecycle with phases Dev -> QA -> Prod. Configure QA and Prod phase ap
 
 Create a deployment process with these steps:
 
-1. **Deploy application** — add a Run a Script step that selects one target using `Deploy.Target` and calls the matching script below. Pass `Images.Frontend` and `Images.Backend` as prompted/environment-scoped variables.
-2. **Smoke test** — call `deployment/octopus/scripts/smoke-test.sh` with `API_BASE_URL` set to the API endpoint; fail on any non-2xx response.
+1. **Deploy application and smoke test** — add a Run a Script step that checks out/downloads this repository at the release commit, maps the Octopus variables to the environment variables listed below, and runs `bash deployment/octopus/scripts/deploy-target.sh`. The dispatcher selects `deploy-vm.sh`, `deploy-appservice.sh`, or `deploy-aks.sh` using `DEPLOY_TARGET`, then runs `smoke-test.sh`. The step fails on unsupported targets or failed health checks.
 
 The TeamCity pipeline currently builds/pushes images and creates a release with the image references as prompted variables. `release-manifest.json` is also published as a build artifact for traceability; it is not currently uploaded as an Octopus package.
 
@@ -29,12 +28,12 @@ Use Octopus variable sets scoped by environment for non-secret values. Store pas
 
 | Variable | Example / purpose |
 |---|---|
-| `Deploy.Target` | `vm`, `appservice`, or `aks` |
+| `Deploy.Target` / `DEPLOY_TARGET` | `vm`, `appservice`, or `aks` |
 | `Azure.ResourceGroup` | Environment resource group |
 | `Azure.Location` | `Central India` |
 | `Acr.LoginServer` | ACR login server |
-| `Images.Frontend` | Full immutable frontend image reference |
-| `Images.Backend` | Full immutable backend image reference |
+| `Images.Frontend` / `FRONTEND_IMAGE` | Full immutable frontend image reference |
+| `Images.Backend` / `BACKEND_IMAGE` | Full immutable backend image reference |
 | `VM.Host` | VM private DNS/IP reachable by Octopus worker |
 | `AppService.FrontendName` | Frontend Web App name |
 | `AppService.BackendName` | Backend Web App name |
@@ -54,10 +53,10 @@ Keep the Octopus API key in TeamCity secure parameters (for example `env.OCTOPUS
 
 ## Worker connectivity
 
-Use an Octopus worker that can reach the target private network. For VM deployments, prefer a worker in the VNet and SSH/WinRM with a dedicated deployment identity. For AKS, use an Azure service connection and short-lived cluster credentials. For App Service, use Azure Resource Manager authentication. Avoid exposing SSH, Kubernetes API or database ports publicly.
+Use an Octopus worker that can reach the target private network. For VM deployments, prefer a worker in the VNet and SSH with a dedicated deployment identity. For AKS, use an Azure service connection and short-lived cluster credentials. For App Service, use Azure Resource Manager authentication. Avoid exposing SSH, Kubernetes API or database ports publicly.
 
 ## Important
 
-Create the deployment process steps in Octopus and map the project variables to the script environment variables (for example `VM_HOST`, `VM_USER`, `AKS_RESOURCE_GROUP`, `AKS_CLUSTER_NAME`, `AZURE_RESOURCE_GROUP`, `FRONTEND_APP_NAME`, `BACKEND_APP_NAME`, `DATABASE_URL`, and `API_BASE_URL`). Mark `DATABASE_URL` and credentials sensitive. For AKS, apply `namespace.yaml`, `backend.yaml`, `frontend.yaml` and `hpa.yaml` through the provided script; configure an ingress controller and TLS secret separately. For VM, pre-provision `/opt/nextops/docker-compose.yaml` and its protected `.env` file. For App Service, grant the Web Apps' managed identities ACR pull permissions and configure app settings/database connectivity.
+Create the deployment process steps in Octopus and map the project variables to the script environment variables (including `DEPLOY_TARGET`, `FRONTEND_IMAGE`, `BACKEND_IMAGE`, `VM_HOST`, `VM_USER`, `AKS_RESOURCE_GROUP`, `AKS_CLUSTER_NAME`, `AZURE_RESOURCE_GROUP`, `FRONTEND_APP_NAME`, `BACKEND_APP_NAME`, `DATABASE_URL`, and `API_BASE_URL`). Mark `DATABASE_URL` and credentials sensitive. For AKS, apply `namespace.yaml`, `backend.yaml`, `frontend.yaml` and `hpa.yaml` through the provided script; configure an ingress controller and TLS secret separately. For VM, pre-provision `/opt/nextops/docker-compose.yaml` and its protected `.env` file. For App Service, grant the Web Apps' managed identities ACR pull permissions and configure app settings/database connectivity.
 
 This repository does not connect to your Octopus instance automatically. The Octopus project, environments, lifecycle, Azure account, worker pool, variable scopes, deployment process steps and approvals must be configured in your Octopus server. No Azure or Octopus deployment is triggered by committing these files.

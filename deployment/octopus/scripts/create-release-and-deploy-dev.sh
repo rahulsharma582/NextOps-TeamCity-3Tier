@@ -14,6 +14,7 @@ backend="$ACR_LOGIN_SERVER/nextops-backend:$IMAGE_TAG"
 
 # Authenticate without printing the API key.
 OCTOPUS_CLI_API_KEY="$OCTOPUS_API_KEY" octopus login --server "$OCTOPUS_URL" --no-prompt
+trap 'octopus logout >/dev/null 2>&1 || true' EXIT
 octopus release create --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \
   --version "$IMAGE_TAG" --no-prompt
 octopus release deploy --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \
@@ -22,3 +23,4 @@ octopus release deploy --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \
   --variable "Images.Backend:$backend" \
   --variable "Git.Commit:$GIT_COMMIT" --no-prompt
 octopus logout
+trap - EXIT

@@ -1,68 +1,69 @@
-# NextOps TeamCity 3-Tier Platform
+# NextOps TeamCity + Octopus 3-Tier Platform
 
-React + FastAPI + PostgreSQL reference application with TeamCity CI/CD and Terraform environment roots for Azure.
+A React + FastAPI + PostgreSQL reference application with Azure Terraform foundations, TeamCity CI and Octopus Deploy CD.
 
 ## Repository structure
 
 ```text
 applications/
-  frontend/                 # React + Vite UI, Nginx container
-  backend/                  # FastAPI service, health/readiness API, tests
-compose.yaml                # Local 3-tier stack
+  frontend/                 # React + Vite UI served by Nginx
+  backend/                  # FastAPI API, DB readiness and tests
+compose.yaml                # Local three-tier stack
 deployment/
-  vm/                       # Docker Compose deployment on Azure VMs
-  paas/                     # App Service + managed PostgreSQL deployment notes
-  kubernetes/               # AKS namespace, Deployments, Services, HPA, Ingress
-.teamcity/settings.kts      # TeamCity Kotlin DSL validation build
+  vm/                       # VM Docker Compose deployment
+  paas/                     # App Service architecture notes
+  kubernetes/               # AKS Deployments, Services, HPA and Ingress
+  octopus/                  # Octopus release scripts and deployment handoff
+.teamcity/settings.kts      # TeamCity validation/build/release pipeline
 terraform/
-  modules/
-    resource-group/         # Reusable resource group module
-    network/                # VNet and for_each subnet module
-    monitoring/             # Log Analytics module
-  environments/
-    dev/                    # Independent Terraform root and tfvars example
-    qa/
-    prod/
-docs/                       # Architecture, TeamCity, security, operations
+  modules/                  # Resource group, network, monitoring, ACR,
+                            # Key Vault, PostgreSQL, VM, App Service and AKS
+  environments/{dev,qa,prod}/ # Independent Terraform roots
+docs/                       # Architecture, security, operations and CI/CD
 scripts/                    # Local test helper
 ```
 
 ## Local run
 
 1. Copy `.env.example` to `.env`.
-2. Change `POSTGRES_PASSWORD` and make `DATABASE_URL` use the same password.
+2. Set a strong `POSTGRES_PASSWORD` and matching `DATABASE_URL`.
 3. Run `docker compose up --build`.
-4. Open frontend at http://localhost:8080, API docs at http://localhost:8000/docs and health at http://localhost:8000/health.
+4. Open frontend at `http://localhost:8080`, API docs at `http://localhost:8000/docs`.
 5. Stop with `docker compose down`. `docker compose down -v` deletes the local database volume.
+
+## CI/CD ownership
+
+- **TeamCity (CI):** backend tests, frontend build, Terraform formatting/validation, image build and ACR push. It creates an Octopus release and starts the Dev deployment when the secure Octopus parameters are configured.
+- **Octopus Deploy (CD):** owns the Dev → QA → Prod lifecycle, environment-scoped variables, deployment workers, approvals, deployment history and promotion of the same immutable image tag.
+- **Terraform:** provisions infrastructure separately. Application deployments must not run Terraform apply implicitly.
+
+See `docs/TEAMCITY.md` and `deployment/octopus/README.md` for setup and required Octopus project variables/scripts.
 
 ## Azure Terraform
 
-Authenticate using `az login`. Configure a remote state backend before running Terraform. From one environment directory:
+Each environment is an independent Terraform root. Configure a remote state backend before using it:
 
 ```bash
 cd terraform/environments/dev
 cp terraform.tfvars.example terraform.tfvars
 terraform init
-terraform fmt -check
+terraform fmt -check -recursive
 terraform validate
 terraform plan
 ```
 
-Review the plan and cost before apply. Repeat independently for QA or prod. Real tfvars, secrets and state files are excluded from Git.
+The current environment roots instantiate only Resource Group, VNet/subnets and Log Analytics. Reusable child modules for ACR, Key Vault, PostgreSQL Flexible Server, Linux VM, App Service and AKS are present under `terraform/modules`, but they still need environment-specific wiring and a reviewed deployment-mode configuration before those services are provisioned. See `terraform/modules/README.md`.
 
-## Deployment coverage and current implementation status
+## Current implementation status
 
-- **VM:** Docker Compose deployment definition is included; VM/network/NSG/ACR Terraform provisioning and automated VM release are not yet implemented.
-- **PaaS:** target architecture is documented; App Service and PostgreSQL Terraform modules/release pipeline are not yet implemented.
-- **AKS:** Kubernetes namespace, frontend/backend Deployments and Services, plus backend HPA manifests are included; AKS/ACR Terraform provisioning, ingress, Key Vault CSI and release automation are not yet implemented.
-- **TeamCity:** Kotlin DSL validation build is included. Add secure parameters, image build/push, environment deployment configurations and manual QA/prod approval gates in TeamCity after configuring Azure identity and registry.
+- Application source, container definitions, local Compose stack and backend tests are committed.
+- TeamCity Kotlin DSL includes test/build/Terraform validation and conditional ACR image publication + Octopus Dev release handoff.
+- Octopus scripts cover release creation, VM/App Service/AKS deployment and smoke testing. The Octopus server-side project, environments, lifecycle, worker pool, Azure account, variables and approvals must still be configured in your Octopus instance.
+- Kubernetes manifests include namespace, Deployments, Services, resource requests/limits, probes, HPA and an Ingress template. Configure an ingress controller, DNS hostname and TLS secret before applying Ingress.
+- Terraform child modules are reusable foundations, not yet all connected to environment roots. Terraform has not been run against your subscription and no Azure resources have been created.
 
-The Terraform modules currently provision only a resource group, VNet/subnets and Log Analytics workspace. This is a starter foundation, not yet a complete deployable Azure stack.
+This is not yet a production-ready end-to-end platform. Do not apply infrastructure until environment wiring, security review, cost review and Terraform plan approval are complete.
 
-## Security
+## Security and cost
 
-Use TeamCity secure parameters and Azure Key Vault/workload identity. Never commit credentials, .env, real terraform.tfvars, private keys or Terraform state. Read `docs/SECURITY.md` and `docs/OPERATIONS.md`.
-
-## Cost warning
-
-AKS, VMs, managed PostgreSQL, NAT Gateway, Log Analytics ingestion and public IPs can create ongoing charges. No Azure resources are created by this repository until you explicitly run Terraform apply.
+Never commit credentials, real tfvars, private keys, database URLs or Terraform state. Use TeamCity secure parameters, Octopus sensitive variables, Azure managed identity/RBAC and Key Vault private networking. AKS, VMs, managed PostgreSQL, public IPs and monitoring ingestion can incur ongoing charges. No cloud resources are created merely by pushing code.

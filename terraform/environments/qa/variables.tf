@@ -49,8 +49,8 @@ variable "acr_name" {
   default     = null
   nullable    = true
   validation {
-    condition     = var.acr_name == null || can(regex("^[A-Za-z0-9]{5,50}$", var.acr_name))
-    error_message = "acr_name must contain 5-50 alphanumeric characters."
+    condition     = var.acr_name == null || can(regex("^[a-z0-9]{5,50}$", var.acr_name))
+    error_message = "acr_name must contain 5-50 lowercase letters or numbers."
   }
 }
 variable "postgres_server_name" {

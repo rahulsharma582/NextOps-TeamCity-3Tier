@@ -26,6 +26,7 @@ resource "azurerm_container_registry" "this" {
   location            = var.location
   sku                 = var.sku
   admin_enabled       = var.admin_enabled
+  role_assignment_mode = "LegacyRegistryPermissions"
   tags                = var.tags
 }
 output "id" {

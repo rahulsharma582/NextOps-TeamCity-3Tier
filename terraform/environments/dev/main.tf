@@ -8,11 +8,11 @@ resource "terraform_data" "configuration_guard" {
       error_message = "A compute target requires acr_name and teamcity_acr_pusher_object_id; App Service and AKS also require enable_data_services=true."
     }
     precondition {
-      condition = !var.enable_data_services || (var.postgres_server_name != null && var.postgres_server_name != "" && var.postgres_admin_password != null && var.postgres_admin_password != "" && var.key_vault_name != null && var.key_vault_name != "")
+      condition = !var.enable_data_services || (var.postgres_server_name != null && var.postgres_server_name != "" && nonsensitive(var.postgres_admin_password != null && var.postgres_admin_password != "") && var.key_vault_name != null && var.key_vault_name != "")
       error_message = "Data services require postgres_server_name, postgres_admin_password and key_vault_name."
     }
     precondition {
-      condition = var.deployment_target != "vm" || (var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != "")
+      condition = var.deployment_target != "vm" || (nonsensitive(var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != ""))
       error_message = "VM deployment requires vm_admin_ssh_public_key."
     }
     precondition {
@@ -226,7 +226,7 @@ module "backend_appservice" {
   acr_id                = try(module.acr[0].id, "")
   integration_subnet_id = module.network.subnet_ids["appservice"]
   app_settings = {
-    DATABASE_URL = "postgresql+psycopg://${var.postgres_admin_login}:${urlencode(coalesce(var.postgres_admin_password, ""))}@${try(module.postgres[0].fqdn, "")}:5432/nextops?sslmode=require"
+    DATABASE_URL = "postgresql+psycopg://${var.postgres_admin_login}:${urlencode(coalesce(var.postgres_admin_password, "NOT_SET"))}@${try(module.postgres[0].fqdn, "")}:5432/nextops?sslmode=require"
   }
   tags       = var.tags
   depends_on = [module.postgres]

@@ -47,12 +47,12 @@ Each environment is an independent Terraform root. Configure a remote state back
 cd terraform/environments/dev
 cp terraform.tfvars.example terraform.tfvars
 terraform init
-terraform fmt -check -recursive
+terraform fmt -recursive
 terraform validate
 terraform plan
 ```
 
-Each environment root now declares its own AzureRM 4.x provider configuration. Set `ARM_SUBSCRIPTION_ID` in the shell/TeamCity environment and authenticate with Azure CLI or workload identity before running a plan. The roots always instantiate Resource Group, VNet/subnets and Log Analytics. Set `deployment_target` to `none`, `vm`, `appservice` or `aks` in environment tfvars; optional ACR, VM, App Service, AKS, private PostgreSQL and Key Vault modules are wired behind explicit flags. Examples default to `none` and disable data services to avoid accidental cost. VM requires a private Octopus worker path and NAT egress; App Service and AKS require private PostgreSQL data services. See `terraform/modules/README.md`.
+Each environment root now declares its own AzureRM 4.x provider configuration. Set `ARM_SUBSCRIPTION_ID` in the shell/TeamCity environment and authenticate with Azure CLI or workload identity before running a plan. For compute targets, set `teamcity_acr_pusher_object_id`; App Service additionally needs `appservice_deployer_object_id`, and private AKS needs `aks_deployer_object_id`. The roots always instantiate Resource Group, VNet/subnets and Log Analytics. Set `deployment_target` to `none`, `vm`, `appservice` or `aks` in environment tfvars; optional ACR, VM, App Service, AKS, private PostgreSQL and Key Vault modules are wired behind explicit flags. Examples default to `none` and disable data services to avoid accidental cost. VM requires a private Octopus worker path and NAT egress; App Service and AKS require private PostgreSQL data services. See `terraform/modules/README.md`.
 
 ## Current implementation status
 

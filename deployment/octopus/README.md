@@ -51,7 +51,6 @@ Use Octopus variable sets scoped by environment for non-secret values. Store pas
 | `AppService.FrontendName` | `FRONTEND_APP_NAME` | Frontend Web App name |
 | `AppService.BackendName` | `BACKEND_APP_NAME` | Backend Web App name |
 | `AKS.ClusterName` | `AKS_CLUSTER_NAME` | Private AKS cluster name |
-| `AKS.Namespace` | `K8S_NAMESPACE` | Kubernetes namespace; defaults to `nextops` |
 | `Database.Url` | `DATABASE_URL` | Sensitive PostgreSQL URL for AKS deployment |
 | `Application.BaseUrl` | `API_BASE_URL` | Deployed frontend/API base URL used for smoke tests |
 

@@ -15,6 +15,10 @@ resource "terraform_data" "configuration_guard" {
       condition = var.deployment_target != "vm" || (var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != "")
       error_message = "VM deployment requires vm_admin_ssh_public_key."
     }
+    precondition {
+      condition = var.deployment_target != "aks" || (var.aks_deployer_object_id != null && var.aks_deployer_object_id != "")
+      error_message = "AKS deployment requires aks_deployer_object_id for the Octopus service principal."
+    }
   }
 }
 
@@ -229,6 +233,20 @@ module "aks" {
   node_count               = var.aks_node_count
   node_vm_size             = var.aks_node_vm_size
   tags                     = var.tags
+}
+
+resource "azurerm_role_assignment" "aks_deployer_cluster_user" {
+  count                = var.deployment_target == "aks" ? 1 : 0
+  scope                = try(module.aks[0].id, "")
+  role_definition_name = "Azure Kubernetes Service Cluster User Role"
+  principal_id         = var.aks_deployer_object_id
+}
+
+resource "azurerm_role_assignment" "aks_deployer_rbac_admin" {
+  count                = var.deployment_target == "aks" ? 1 : 0
+  scope                = try(module.aks[0].id, "")
+  role_definition_name = "Azure Kubernetes Service RBAC Admin"
+  principal_id         = var.aks_deployer_object_id
 }
 
 resource "azurerm_role_assignment" "aks_acr_pull" {

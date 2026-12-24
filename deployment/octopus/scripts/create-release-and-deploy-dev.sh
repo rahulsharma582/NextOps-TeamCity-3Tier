@@ -7,12 +7,18 @@ set -euo pipefail
 : "${OCTOPUS_ENVIRONMENT:=Dev}"
 : "${IMAGE_TAG:?Set immutable IMAGE_TAG}"
 : "${GIT_COMMIT:=$(git rev-parse HEAD)}"
-: "${ACR_LOGIN_SERVER:?Set ACR_LOGIN_SERVER}"
 
-frontend="$ACR_LOGIN_SERVER/nextops-frontend:$IMAGE_TAG"
-backend="$ACR_LOGIN_SERVER/nextops-backend:$IMAGE_TAG"
+manifest="artifacts/release-manifest.json"
+: "$(command -v jq)"
+test -f "$manifest" || { echo "ERROR: release manifest not found: $manifest" >&2; exit 1; }
+frontend="$(jq -r '.frontendImage // empty' "$manifest")"
+backend="$(jq -r '.backendImage // empty' "$manifest")"
+manifest_commit="$(jq -r '.gitCommit // empty' "$manifest")"
+[[ -n "$frontend" && -n "$backend" && "$manifest_commit" == "$GIT_COMMIT" ]] || {
+  echo "ERROR: release manifest is incomplete or its Git commit does not match this checkout" >&2
+  exit 1
+}
 
-# Authenticate without printing the API key.
 OCTOPUS_CLI_API_KEY="$OCTOPUS_API_KEY" octopus login --server "$OCTOPUS_URL" --no-prompt
 trap 'octopus logout >/dev/null 2>&1 || true' EXIT
 octopus release create --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \

@@ -12,8 +12,8 @@ resource "terraform_data" "configuration_guard" {
       error_message = "Data services require postgres_server_name, postgres_admin_password and key_vault_name."
     }
     precondition {
-      condition = var.deployment_target != "vm" || (nonsensitive(var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != "") && var.vm_acr_puller_object_id != null && var.vm_acr_puller_object_id != "")
-      error_message = "VM deployment requires vm_admin_ssh_public_key and vm_acr_puller_object_id."
+      condition = var.deployment_target != "vm" || (nonsensitive(var.vm_admin_ssh_public_key != null && var.vm_admin_ssh_public_key != "") && var.vm_acr_puller_object_id != null && var.vm_acr_puller_object_id != "" && var.octopus_worker_subnet_cidr != null && var.octopus_worker_subnet_cidr != "")
+      error_message = "VM deployment requires vm_admin_ssh_public_key, vm_acr_puller_object_id and octopus_worker_subnet_cidr."
     }
     precondition {
       condition = var.deployment_target != "aks" || (var.aks_deployer_object_id != null && var.aks_deployer_object_id != "")

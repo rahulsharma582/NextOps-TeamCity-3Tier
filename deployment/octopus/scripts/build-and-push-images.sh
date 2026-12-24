@@ -7,10 +7,10 @@ set -euo pipefail
 : "${IMAGE_TAG:?Set IMAGE_TAG}"
 
 # Use the scoped AcrPush service principal; do not enable the ACR admin account.
+workdir="$(mktemp -d)"
+trap 'docker logout "$ACR_LOGIN_SERVER" >/dev/null 2>&1 || true; rm -rf "$workdir"' EXIT
 printf '%s' "$ACR_PASSWORD" | docker login "$ACR_LOGIN_SERVER" \
   --username "$ACR_USERNAME" --password-stdin
-trap 'docker logout "$ACR_LOGIN_SERVER" >/dev/null 2>&1 || true; rm -rf "$workdir"' EXIT
-workdir="$(mktemp -d)"
 
 backend_tag="$ACR_LOGIN_SERVER/nextops-backend:$IMAGE_TAG"
 frontend_tag="$ACR_LOGIN_SERVER/nextops-frontend:$IMAGE_TAG"

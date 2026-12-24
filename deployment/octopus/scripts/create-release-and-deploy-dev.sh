@@ -19,6 +19,6 @@ octopus release create --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \
 octopus release deploy --project "$OCTOPUS_PROJECT" --space "$OCTOPUS_SPACE" \
   --version "$IMAGE_TAG" --environment "$OCTOPUS_ENVIRONMENT" \
   --variable "Images.Frontend:$frontend" \
-  --variable "Images.Backend:$backend" \\
+  --variable "Images.Backend:$backend" \
   --variable "Git.Commit:$GIT_COMMIT" --no-prompt
 octopus logout

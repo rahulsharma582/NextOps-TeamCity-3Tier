@@ -9,7 +9,7 @@ set -euo pipefail
 : "${GIT_COMMIT:=$(git rev-parse HEAD)}"
 
 manifest="artifacts/release-manifest.json"
-: "$(command -v jq)"
+command -v jq >/dev/null || { echo "ERROR: jq is required" >&2; exit 1; }
 test -f "$manifest" || { echo "ERROR: release manifest not found: $manifest" >&2; exit 1; }
 frontend="$(jq -r '.frontendImage // empty' "$manifest")"
 backend="$(jq -r '.backendImage // empty' "$manifest")"

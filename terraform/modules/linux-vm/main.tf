@@ -1,21 +1,14 @@
-variable "name" {
-  type = string
-}
-variable "resource_group_name" {
-  type = string
-}
-variable "location" {
-  type = string
-}
-variable "subnet_id" {
-  type = string
-}
+variable "name" { type = string }
+variable "resource_group_name" { type = string }
+variable "location" { type = string }
+variable "subnet_id" { type = string }
 variable "admin_username" {
   type    = string
   default = "azureuser"
 }
 variable "admin_ssh_public_key" {
-  type = string
+  type      = string
+  sensitive = true
 }
 variable "vm_size" {
   type    = string
@@ -37,6 +30,7 @@ resource "azurerm_network_interface" "this" {
   name                = "${var.name}-nic"
   location            = var.location
   resource_group_name = var.resource_group_name
+
   ip_configuration {
     name                          = "internal"
     subnet_id                     = var.subnet_id
@@ -58,29 +52,52 @@ resource "azurerm_linux_virtual_machine" "this" {
   admin_username                  = var.admin_username
   network_interface_ids           = [azurerm_network_interface.this.id]
   disable_password_authentication = true
+  custom_data = base64encode(<<-CLOUDINIT
+    #cloud-config
+    package_update: true
+    packages:
+      - ca-certificates
+      - curl
+      - docker.io
+      - docker-compose-v2
+    runcmd:
+      - [ bash, -lc, "curl -sL https://aka.ms/InstallAzureCLIDeb | bash" ]
+      - [ usermod, -aG, docker, ${var.admin_username} ]
+      - [ systemctl, enable, --now, docker ]
+      - [ mkdir, -p, /opt/nextops ]
+      - [ chown, "${var.admin_username}:${var.admin_username}", /opt/nextops ]
+  CLOUDINIT
+  )
 
   admin_ssh_key {
     username   = var.admin_username
     public_key = var.admin_ssh_public_key
   }
+
   os_disk {
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"
   }
+
   source_image_reference {
     publisher = "Canonical"
     offer     = "0001-com-ubuntu-server-jammy"
     sku       = "22_04-lts-gen2"
     version   = "latest"
   }
+
   identity {
     type = "SystemAssigned"
   }
   tags = var.tags
 }
+
 output "private_ip" {
   value = azurerm_network_interface.this.private_ip_address
 }
-output "principal_id" {\n  value = azurerm_linux_virtual_machine.this.identity[0].principal_id\n}\noutput "vm_id" {
+output "principal_id" {
+  value = azurerm_linux_virtual_machine.this.identity[0].principal_id
+}
+output "vm_id" {
   value = azurerm_linux_virtual_machine.this.id
 }

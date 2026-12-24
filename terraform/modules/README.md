@@ -37,6 +37,6 @@ The PostgreSQL private DNS zone is linked to the environment VNet. Key Vault use
 
 ## State and secrets
 
-Configure a separate remote state backend/key for each environment before plan/apply. Supply `ARM_SUBSCRIPTION_ID` and Azure CLI/workload identity authentication to the runner. Sensitive PostgreSQL passwords are Terraform sensitive variables, but still enter Terraform state: secure the backend with encryption, RBAC and state access controls. Never commit real tfvars, database URLs, passwords, private SSH keys, subscription IDs or credentials.
+Configure a separate remote state backend/key for each environment before plan/apply. Supply `ARM_SUBSCRIPTION_ID` and Azure CLI/workload identity authentication to the runner. Sensitive PostgreSQL passwords and the App Service connection string are Terraform sensitive values, but still enter Terraform state: secure the backend with encryption, RBAC and state access controls. The Key Vault module provisions the private vault baseline but does not automatically seed application secrets; use an authorized secret-provisioning step and Key Vault references before production. Never commit real tfvars, database URLs, passwords, private SSH keys, subscription IDs or credentials.
 
 No Azure resources are created by GitHub commits. Review the plan and cost before any apply.

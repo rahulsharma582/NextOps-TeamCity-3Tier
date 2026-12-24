@@ -37,21 +37,25 @@ Use Octopus variable sets scoped by environment for non-secret values. Store pas
 
 ## Required project variables
 
-| Variable | Example / purpose |
-|---|---|
-| `Deploy.Target` / `DEPLOY_TARGET` | `vm`, `appservice`, or `aks` |
-| `Azure.ResourceGroup` | Environment resource group |
-| `Azure.Location` | `Central India` |
-| `Acr.LoginServer` | ACR login server |
-| `Images.Frontend` / `FRONTEND_IMAGE` | Full immutable frontend image reference |
-| `Images.Backend` / `BACKEND_IMAGE` | Full immutable backend image reference |
-| `Git.Commit` / `GIT_COMMIT` | Exact source commit SHA for this release |
-| `VM.Host` | VM private DNS/IP reachable by Octopus worker |
-| `AppService.FrontendName` | Frontend Web App name |
-| `AppService.BackendName` | Backend Web App name |
-| `AKS.ClusterName` | AKS cluster name |
-| `AKS.Namespace` | Usually `nextops` |
+| Octopus variable | Script environment variable | Purpose |
+|---|---|---|
+| `Deploy.Target` | `DEPLOY_TARGET` | `vm`, `appservice`, or `aks` |
+| `Acr.LoginServer` | `ACR_LOGIN_SERVER` | ACR login server |
+| `Images.Frontend` | `FRONTEND_IMAGE` | Full immutable frontend image reference |
+| `Images.Backend` | `BACKEND_IMAGE` | Full immutable backend image reference |
+| `Git.Commit` | `GIT_COMMIT` | Exact source commit SHA for this release |
+| `Azure.ResourceGroup` | `AZURE_RESOURCE_GROUP` / `AKS_RESOURCE_GROUP` | Target environment resource group |
+| `VM.Host` | `VM_HOST` | VM private DNS/IP reachable by Octopus worker |
+| `VM.User` | `VM_USER` | SSH user; defaults to `azureuser` |
+| `VM.PostgresPassword` | `POSTGRES_PASSWORD` | Sensitive local PostgreSQL password for VM Compose |
+| `AppService.FrontendName` | `FRONTEND_APP_NAME` | Frontend Web App name |
+| `AppService.BackendName` | `BACKEND_APP_NAME` | Backend Web App name |
+| `AKS.ClusterName` | `AKS_CLUSTER_NAME` | Private AKS cluster name |
+| `AKS.Namespace` | `K8S_NAMESPACE` | Kubernetes namespace; defaults to `nextops` |
+| `Database.Url` | `DATABASE_URL` | Sensitive PostgreSQL URL for AKS deployment |
+| `Application.BaseUrl` | `API_BASE_URL` | Deployed frontend/API base URL used for smoke tests |
 
+Map each Octopus variable to the corresponding script environment variable in the Run a Script step. Mark password and database URL values sensitive.
 ## TeamCity -> Octopus handoff
 
 TeamCity should call the Octopus CLI after successful image publication:

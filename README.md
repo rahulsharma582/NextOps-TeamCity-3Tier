@@ -52,15 +52,15 @@ terraform validate
 terraform plan
 ```
 
-Each environment root now declares its own AzureRM 4.x provider configuration. Set `ARM_SUBSCRIPTION_ID` in the shell/TeamCity environment and authenticate with Azure CLI or workload identity before running a plan. The roots currently instantiate Resource Group, VNet/subnets and Log Analytics. Reusable child modules for ACR, Key Vault, PostgreSQL Flexible Server, Linux VM, App Service and AKS are present under `terraform/modules`, but they still need environment-specific wiring and a reviewed deployment-mode configuration before those services are provisioned. See `terraform/modules/README.md`.
+Each environment root now declares its own AzureRM 4.x provider configuration. Set `ARM_SUBSCRIPTION_ID` in the shell/TeamCity environment and authenticate with Azure CLI or workload identity before running a plan. The roots always instantiate Resource Group, VNet/subnets and Log Analytics. Set `deployment_target` to `none`, `vm`, `appservice` or `aks` in environment tfvars; optional ACR, VM, App Service, AKS, private PostgreSQL and Key Vault modules are wired behind explicit flags. Examples default to `none` and disable data services to avoid accidental cost. VM requires a private Octopus worker path and NAT egress; App Service and AKS require private PostgreSQL data services. See `terraform/modules/README.md`.
 
 ## Current implementation status
 
 - Application source, container definitions, local Compose stack and backend tests are committed.
-- TeamCity Kotlin DSL includes test/build/Terraform validation and conditional ACR image publication + Octopus Dev release handoff.
+- TeamCity Kotlin DSL includes backend tests, frontend build, Terraform formatting/validation, Trivy source/IaC scanning and conditional ACR image publication + Octopus Dev release handoff.
 - Octopus scripts cover release creation, VM/App Service/AKS deployment and smoke testing. The Octopus server-side project, environments, lifecycle, worker pool, Azure account, variables and approvals must still be configured in your Octopus instance.
 - Kubernetes manifests include namespace, Deployments, Services, resource requests/limits, probes, HPA and an Ingress template. Configure an ingress controller, DNS hostname and TLS secret before applying Ingress.
-- Terraform child modules are reusable foundations, not yet all connected to environment roots. Terraform has not been run against your subscription and no Azure resources have been created.
+- Terraform modules are wired into Dev/QA/Prod roots with a single deployment target selector, private PostgreSQL/Key Vault networking, ACR managed-identity pull access, App Service VNet integration and private VM egress. Terraform has not yet been run against your subscription and no Azure resources have been created.
 
 This is not yet a production-ready end-to-end platform. Do not apply infrastructure until environment wiring, security review, cost review and Terraform plan approval are complete.
 

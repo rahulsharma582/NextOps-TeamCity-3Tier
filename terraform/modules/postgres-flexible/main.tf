@@ -14,6 +14,12 @@ variable "administrator_password" {
   type      = string
   sensitive = true
 }
+variable "delegated_subnet_id" {
+  type = string
+}
+variable "private_dns_zone_id" {
+  type = string
+}
 variable "sku_name" {
   type    = string
   default = "B_Standard_B1ms"
@@ -45,7 +51,11 @@ resource "azurerm_postgresql_flexible_server" "this" {
   sku_name               = var.sku_name
   storage_mb             = var.storage_mb
   backup_retention_days  = var.backup_retention_days
-  public_network_access_enabled = true
+  delegated_subnet_id    = var.delegated_subnet_id
+  private_dns_zone_id    = var.private_dns_zone_id
+  public_network_access_enabled = false
+
+  depends_on = [var.private_dns_zone_id]
   tags = var.tags
 }
 
@@ -55,6 +65,7 @@ resource "azurerm_postgresql_flexible_server_database" "app" {
   collation = "en_US.utf8"
   charset   = "UTF8"
 }
+
 output "server_id" {
   value = azurerm_postgresql_flexible_server.this.id
 }

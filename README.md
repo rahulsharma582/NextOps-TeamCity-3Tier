@@ -28,7 +28,7 @@ scripts/                    # Local test helper
 1. Copy `.env.example` to `.env`.
 2. Set a strong `POSTGRES_PASSWORD` and matching `DATABASE_URL`.
 3. Run `docker compose up --build`.
-4. Open frontend at `http://localhost:8080`, API docs at `http://localhost:8000/docs`.
+4. Open frontend at `http://localhost:8080`; API docs are proxied at `http://localhost:8080/docs`. The backend remains private on the Compose network.
 5. Stop with `docker compose down`. `docker compose down -v` deletes the local database volume.
 
 ## CI/CD ownership
